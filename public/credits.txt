@@ -1,5 +1,5 @@
 Out for a Run
-https://outforarun.recursiveascent.com/
+https://bloomingdaletrail.run/
 
 An arcade race on Chicago's Bloomingdale Trail. The art, music and code were made for this game.
 

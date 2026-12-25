@@ -2,5 +2,7 @@
 	// Cloudflare serves the folder as it is. There is nothing to build.
 	"name": "out-for-a-run",
 	"compatibility_date": "2026-12-25",
-	"assets": { "directory": "./public" }
+	"assets": { "directory": "./public" },
+	// The address. Cloudflare adds the DNS record and the certificate by itself, as long as the domain is on the same account.
+	"routes": [{ "pattern": "bloomingdaletrail.run", "custom_domain": true }, { "pattern": "www.bloomingdaletrail.run", "custom_domain": true }]
 }

@@ -2,7 +2,7 @@
 
 An arcade race on Chicago’s Bloomingdale Trail. Dodge the strollers, hop the geese, beat the clock.
 
-https://outforarun.recursiveascent.com
+https://bloomingdaletrail.run
 
 Everything in `public/` is a plain static site: no build step, no dependencies, no outside requests. Scores and settings stay in the player's browser.
 
