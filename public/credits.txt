@@ -10,6 +10,7 @@ The spoken lines were made with Piper and its "joe" voice, which is in the publi
 
 If the game breaks, your browser sends an error report to the people who make it, through Sentry (sentry.io): what broke, where in the game, and what
 kind of browser it was. Nothing says who you are. There is no name, no IP address, no cookie and no recording. Scores stay in your own browser.
+Cloudflare, which hosts this site, counts visits and how fast the page loads. It says that it collects nothing personal.
 The reports use @sentry/browser, Copyright (c) 2019 Functional Software, Inc. dba Sentry, under the MIT License.
 
 These typefaces are used under the SIL Open Font License, which follows. Some were redrawn as pixels or cut down to the letters the game needs.

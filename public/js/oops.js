@@ -3,7 +3,7 @@
 // It never says who: no name, no IP address, no cookies, and no recording of anybody playing. The reports go to /oops on this same address, and src/worker.js hands them on.
 // It comes in after the game is up, and the game does not notice if it never does.
 (() => {
-  const DSN = 'https://d42ade5f453e6ffe4c7f3e7cc6384b4f@o4512660824915968.ingest.us.sentry.io/4512660830617600', RELEASE = 'out-for-a-run@2026.12.25-59ba086', HOST = 'bloomingdaletrail.run';
+  const DSN = 'https://d42ade5f453e6ffe4c7f3e7cc6384b4f@o4512660824915968.ingest.us.sentry.io/4512660830617600', RELEASE = 'out-for-a-run@2026.12.25-28ea684', HOST = 'bloomingdaletrail.run';
   const live = location.hostname === HOST, ask = new URLSearchParams(location.search).get('oops'); // ?oops=test on the end of the address sends one report on purpose, to see that they get through
   if (!live && ask === null) return;
   const MOST = 8, said = new Set(); let S = null, sent = 0; // however badly things go, one visit sends a handful of reports at most
@@ -16,14 +16,14 @@
   /** One thing that went wrong. what: where it was noticed. e: the error, or for a file its address. */
   function tell(what, e) {
     if (what === 'lost') { const f = get(() => new URL(e).pathname.slice(1)) || String(e); return once('lost ' + f, () => S.captureMessage('Lost a file: ' + f, { level: 'error', fingerprint: ['lost', f], tags: { noticed: what } })); }
-    if (what === 'blocked') { const u = get(() => new URL(e)), f = u ? (/^http/.test(u.protocol) ? u.host : u.protocol) + u.pathname : 'something'; return once('blocked ' + f, () => S.captureMessage('Stopped by something in the browser: ' + f, { level: 'info', fingerprint: ['blocked', f], tags: { noticed: what } })); } // not ours, and the game does not need it
+    if (what === 'blocked') { const u = get(() => new URL(e)); if (u && /(^|\.)cloudflareinsights\.com$/.test(u.host)) return; /* the visitor counter that Cloudflare adds to the page, which ad blockers stop: nothing to do with the game */ const f = u ? (/^http/.test(u.protocol) ? u.host : u.protocol) + u.pathname : 'something'; return once('blocked ' + f, () => S.captureMessage('Stopped by something in the browser: ' + f, { level: 'info', fingerprint: ['blocked', f], tags: { noticed: what } })); } // not ours, and the game does not need it
     const err = e instanceof Error ? e : new Error(what + ': ' + (get(() => e.message) || String(e))), bare = what === 'uncaught' || what === 'promise'; once(what + err.message, () => S.captureException(err, { mechanism: { type: what.replace(/\W+/g, '_'), handled: !bare }, captureContext: { tags: { noticed: what } } }));
   }
 
   function start() {
     S = window.SentryLib; if (!S) return;
     S.init({
-      dsn: DSN, release: RELEASE, environment: live ? 'production' : 'test', tunnel: '/oops', maxBreadcrumbs: 40, sendClientReports: false, defaultIntegrations: false, denyUrls: [/^(chrome|moz|safari-web|safari)-extension:/], transportOptions: { fetchOptions: { credentials: 'omit' } },
+      dsn: DSN, release: RELEASE, environment: live ? 'production' : 'test', tunnel: '/oops', maxBreadcrumbs: 40, attachStacktrace: false, sendClientReports: false, defaultIntegrations: false, denyUrls: [/^(chrome|moz|safari-web|safari)-extension:/], transportOptions: { fetchOptions: { credentials: 'omit' } },
       integrations: [S.eventFiltersIntegration(), S.linkedErrorsIntegration(), S.dedupeIntegration(), S.breadcrumbsIntegration({ console: false, dom: false, fetch: true, history: false, sentry: false, xhr: false }), S.browserSessionIntegration()],
       dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false, graphQL: { document: false, variables: false }, genAI: { inputs: false, outputs: false }, mcp: { inputs: false, outputs: false }, databaseQueryData: false, queues: false, stackFrameVariables: false, frameContextLines: 0 },
       beforeSend(ev) { if (++sent > MOST) return null; const g = game(); delete ev.user; ev.tags = { ...ev.tags, screen: g.screen, route: g.route, language: g.language, input: get(() => Input.kind) }; ev.contexts = { ...ev.contexts, game: g, machine: machine() }; ev.request = { url: location.origin + location.pathname, headers: { 'User-Agent': navigator.userAgent } }; return ev; },

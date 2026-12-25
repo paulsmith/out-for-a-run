@@ -4,7 +4,7 @@ An arcade race on Chicago’s Bloomingdale Trail. Dodge the strollers, hop the g
 
 https://bloomingdaletrail.run
 
-Everything in `public/` is a plain static site: no build step, no dependencies, no outside requests. Scores and settings stay in the player's browser.
+Everything in `public/` is a plain static site: no build step, no dependencies, no outside requests of its own. Scores and settings stay in the player's browser. (Cloudflare adds a small script that counts visits. The numbers, and the switch to turn it off, are under Web Analytics in its dashboard.)
 
 - Run it here: `python3 -m http.server -d public 8000`
 - Put it online: `npx wrangler deploy`, or start a build of the Worker in Cloudflare. It serves `public/` as described in `wrangler.jsonc`.
