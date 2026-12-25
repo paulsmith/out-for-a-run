@@ -73,5 +73,22 @@ addEventListener('error', function (e) {
 <script src="js/screens.js"></script>
 <script src="js/main.js"></script>
 <script src="js/oops.js" async></script>
+<script>
+// A phone can wake a sleeping tab with the page it had yesterday, and never ask whether there is a newer one. So ask. If there is, load it:
+// on the title screen, never during a run, and once for each version, so that it cannot go round in circles.
+(function () {
+  var mine = '4f6fe32a3f', newer = '', asked = 0;
+  function ask() {
+    if (document.hidden || newer || Date.now() - asked < 60000) return; asked = Date.now();
+    fetch('build.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { t = t.trim(); if (/^[0-9a-f]{10}$/.test(t) && t !== mine) { newer = t; swap(); } }).catch(function () { /* no signal: play on */ });
+  }
+  function swap() {
+    var idle = false; try { idle = !document.hidden && Main.scr === 'title' && !Main.halted; } catch (e) { /* still loading */ } if (!idle) return void setTimeout(swap, 700);
+    try { if (sessionStorage.getItem('newer') === newer) return; sessionStorage.setItem('newer', newer); } catch (e) { return; }
+    location.reload();
+  }
+  addEventListener('load', ask); addEventListener('pageshow', ask); document.addEventListener('visibilitychange', ask);
+})();
+</script>
 </body>
 </html>
