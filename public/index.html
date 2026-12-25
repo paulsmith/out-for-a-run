@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Out for a Run</title>
-<script>if (location.hostname === 'www.bloomingdaletrail.run') location.replace('https://bloomingdaletrail.run' + location.pathname + location.search + location.hash);</script> <!-- one address, so scores are kept in one place -->
+<script>if (location.hostname === 'www.bloomingdaletrail.run' || (location.hostname === 'bloomingdaletrail.run' && location.protocol === 'http:')) location.replace('https://bloomingdaletrail.run' + location.pathname + location.search + location.hash);</script> <!-- one address, so scores are kept in one place -->
 <meta name="description" content="An arcade race on Chicago’s Bloomingdale Trail. Dodge the strollers, hop the geese, beat the clock.">
 <link rel="canonical" href="https://bloomingdaletrail.run/">
 <link rel="icon" href="icons/tab-48.png" sizes="48x48" type="image/png">
@@ -37,8 +37,13 @@
 <div id="load"><span id="msg">Lacing up</span><div><i id="bar"></i></div></div>
 <p class="sr">Steer with the left and right arrow keys, hop with Space, call out "On your left!" with X, start a Runner's High with C, ease off with Down, and pause with Escape. On a phone, drag to steer, flick up to hop, and tap to call out.</p>
 <script>
-// a script that never arrives should say so, not leave a blank page
-addEventListener('error', function (e) { var m = document.getElementById('msg'); if (!m || !e.target || e.target.tagName !== 'SCRIPT') return; if (m) m.textContent = 'Lost a shoelace on the way in. Tap to try again.'; addEventListener('pointerdown', function () { location.reload(); }, { once: true }); }, true);
+// A script of ours that never arrives should say so, not leave a blank page. Only ours: a visitor's ad blocker stops scripts that a host adds, and the game never needed those.
+addEventListener('error', function (e) {
+  var s = e.target, m = document.getElementById('msg'), ours = function (d) { return s.src.indexOf(new URL(d, document.baseURI).href) === 0; };
+  if (!m || !s || s.tagName !== 'SCRIPT' || !s.src || !(ours('js/') || ours('assets/'))) return;
+  m.textContent = 'Lost a shoelace on the way in. Tap to try again.';
+  addEventListener('pointerdown', function () { if (document.getElementById('load')) location.reload(); }); // and never once the game is up
+}, true);
 </script>
 <script src="assets/art.js"></script>
 <script src="js/png.js"></script>
