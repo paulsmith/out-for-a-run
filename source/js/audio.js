@@ -1,5 +1,5 @@
 'use strict';
-// Sound: one packed WAV of effects, short MP3 voice lines, and looping music decoded on demand.
+// Sound: one packed MP3 of effects, short voice lines, and looping music decoded on demand.
 // Nothing touches the audio hardware until the first tap or key press.
 const Snd = (() => {
   const TABLE = {"token":[0.0,0.4245],"star":[0.4545,1.0544],"power":[1.5389,0.5123],"bad":[2.0812,0.717],"hop":[2.8282,0.1746],"land":[3.0327,0.1245],"bump":[3.1873,0.2645],"crash":[3.4818,0.8543],"bark":[4.3661,0.3429],"honk":[4.7389,0.4842],"bell":[5.2531,0.7146],"horn":[5.9976,0.5044],"train":[6.5319,5.2045],"siren":[11.7664,4.2045],"thunder":[16.001,2.6045],"boomf":[18.6355,1.3036],"crowd":[19.9691,3.2045],"dash":[23.2036,0.1604],"scuff":[23.394,0.2227],"whoosh":[23.6467,0.337],"close":[24.0137,0.2162],"cred":[24.2599,0.982],"high":[25.2718,1.2244],"full":[26.5262,0.9202],"tick":[27.4764,0.1845],"splash":[27.6909,0.3423],"wind":[28.0631,2.2045],"clang":[30.2976,0.5045],"count":[30.8321,0.1786],"go":[31.0407,0.7109],"start":[31.7816,0.3456],"blip":[32.1572,0.1044],"dial":[32.2917,0.3245],"chime":[32.6462,1.3254],"conc0":[34.0016,0.0917],"rubr0":[34.1233,0.0917],"deck0":[34.2449,0.1343],"bed0":[34.4093,0.0946],"snow0":[34.5338,0.0943],"conc1":[34.6581,0.0943],"rubr1":[34.7824,0.0899],"deck1":[34.9023,0.1226],"bed1":[35.0549,0.0946],"snow1":[35.1794,0.0946],"conc2":[35.3039,0.0922],"rubr2":[35.4261,0.0936],"deck2":[35.5497,0.1203],"bed2":[35.7,0.0946],"snow2":[35.8245,0.0945],"bucket":[35.949,1.9093],"spin":[37.8883,0.1866],"pop":[38.1049,0.3045],"paper":[38.4393,0.586],"snap":[39.0553,0.1295],"zip":[39.2148,0.4162],"unlock":[39.661,2.1137],"blue":[0.0,11.2,"blue"]};
@@ -10,7 +10,7 @@ const Snd = (() => {
     new0: { loop: [6, 102], bpm: 160, cho: [78, 102] },
     hi: { bpm: 160, loop: [0, 6], gain: 1.14 }, title: { loop: [11.1111, 46.6667], from: 8.889 }, last: { loop: [3, 51] }, finish: { gain: 1.55 }, out: { gain: 1.35 }, fly: { gain: 1.22 },
   };
-  const VOICES = ['at_spaulding', 'at_california', 'at_western', 'at_damen', 'at_ashland', 'at_ridgeway', 'doors', 'over']; for (const w of ['pau_', 'fra_', 'hon_']) VOICES.push(w + 'left0', w + 'left1', w + 'left2', w + 'left3', w + 'left4', w + 'left5', w + 'oops0', w + 'oops1', w + 'oops2', w + 'high'); VOICES.push('oak_oops0', 'oak_oops1', 'oak_oops2', 'oak_high');
+  const PLACES = ['at_spaulding', 'at_california', 'at_western', 'at_damen', 'at_ashland', 'at_ridgeway', 'doors', 'over'], CAST = ['pau_', 'fra_', 'oak_', 'hon_'], LINES = ['oops0', 'oops1', 'oops2', 'high', 'left0', 'left1', 'left2', 'left3', 'left4', 'left5'], linesOf = w => LINES.slice(0, w === 'oak_' ? 4 : 10).map(l => w + l); // the bike has a bell instead of "left"
   const MUS = .62; let ctx = null, out = null, mus = null, musF = null, fx = null, vox = null, sfx = null, want = null, cur = null, opt = { mute: false, track: 0 }, stepN = 0, last = {}, loadT = null, hushed = false, lift = 1, duckK = 1, duckEnd = 0, leftT = -99, leftN = 9, final = false, again = null;
   const voice = {}, raw = {}, songs = {}, busy = {}, live = new Map(), bank = {};
   // what the other two routes add, fetched only when somebody goes there
@@ -19,21 +19,28 @@ const Snd = (() => {
   const get = f => raw[f] || (raw[f] = fetch('audio/' + f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer(); }).catch(e => { delete raw[f]; Oops.tell('sound ' + f, e); throw e; }));
   const decode = (buf, rate) => new Promise((ok, bad) => { const no = e => { Oops.tell('sound decode', e); bad(e); }; let c = ctx; if (rate) try { c = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, rate); } catch (e) { c = ctx; } const p = c.decodeAudioData(buf.slice(0), ok, no); if (p && p.catch) p.catch(no); });
 
-  /** Fetch what the first two minutes need before anybody has touched anything: the title tune first, then the effects and the race track. */
-  function init(o) { opt = o; const run = () => Promise.all(['sfx.wav', 'run' + o.track + '.mp3'].map(f => get(f))).catch(() => {}); get('title.mp3').then(run, run); }
+  /** A bank of effects. It opens with a click at .06 s and the first effect is at .12: decoders disagree about where an MP3 begins, so the click says where everything else is. */
+  const lead = {}, clickAt = b => { const d = b.getChannelData(0), n = Math.min(d.length, b.sampleRate * .25 | 0); let m = 0, at = 0; for (let i = 0; i < n; i++) { const v = Math.abs(d[i]); if (v > m) { m = v; at = i; } } return at / b.sampleRate + .06; };
+  const effects = k => get(k + '.mp3').then(b => decode(b)).then(b => { lead[k] = clickAt(b); delete raw[k + '.mp3']; return b; });
+  const learn = v => { if (!voice[v]) get('v_' + v + '.mp3').then(b => decode(b)).then(b => { voice[v] = b; delete raw['v_' + v + '.mp3']; }).catch(() => {}); }, runner = () => CAST[(Main.test ? Main.test.runner : opt.runner) | 0]; let taught = '';
+  /** Only the voice of whoever is running gets fetched. */
+  function cast() { const w = runner(); if (!ctx || taught === w) return; taught = w; linesOf(w).forEach(learn); }
+
+  /** Fetch what the first tap needs before it comes: the title tune, then the effects. The race track is the biggest file of all, so it waits for that tap. */
+  function init(o) { opt = o; const more = () => { get('sfx.mp3').catch(() => {}); }; get('title.mp3').then(more, more); }
   function unlock() {
     if (!ctx) {
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* only some phones */ } try { ctx = new A(); } catch (e) { return; } out = ctx.createGain(); out.gain.value = opt.mute ? 0 : 1; const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .12; out.connect(lim); lim.connect(ctx.destination);
       musF = ctx.createBiquadFilter(); musF.type = 'lowpass'; musF.frequency.value = 19000; musF.Q.value = .4; mus = ctx.createGain(); mus.gain.value = MUS; mus.connect(musF); musF.connect(out); fx = ctx.createGain(); fx.gain.value = .62; fx.connect(out); vox = ctx.createGain(); vox.gain.value = 1; vox.connect(out);
-      get('sfx.wav').then(b => decode(b)).then(b => { sfx = b; delete raw['sfx.wav']; }).catch(() => {}); for (const v of VOICES) get('v_' + v + '.mp3').then(b => decode(b)).then(b => { voice[v] = b; delete raw['v_' + v + '.mp3']; }).catch(() => {}); if (want) song(want); get('hi.mp3').then(b => decode(b)).then(b => { star = b; delete raw['hi.mp3']; }).catch(() => {}); get('blue.mp3').then(b => decode(b)).then(b => { bank.blue = b; delete raw['blue.mp3']; }).catch(() => {});
-      setTimeout(() => { for (const k of ['fly', 'run' + opt.track, 'finish', 'last', 'out']) get(k + '.mp3').catch(() => {}); }, 900);
+      effects('sfx').then(b => { sfx = b; }).catch(() => {}); PLACES.forEach(learn); cast(); if (want) song(want); get('hi.mp3').then(b => decode(b)).then(b => { star = b; delete raw['hi.mp3']; }).catch(() => {}); get('blue.mp3').then(b => decode(b)).then(b => { bank.blue = b; delete raw['blue.mp3']; }).catch(() => {});
+      setTimeout(() => { for (const k of ['fly', 'run' + opt.track]) if (!songs[k] && !busy[k]) get(k + '.mp3').catch(() => {}); }, 900); // what the end of a run needs waits until there is a run: see song()
     }
     if (ctx.state !== 'running' && !hushed) ctx.resume().catch(() => {});
   }
   let quiet = false; const awake = () => ctx && ctx.state === 'running' && !opt.mute && !quiet;
   function play(n, v = 1, rate = 1, pan = 0) {
     const t = TABLE[n], buf = t && t[2] ? bank[t[2]] : sfx; if (!buf || !t || !awake()) return null; const now = ctx.currentTime; if (last[n] && now - last[n] < .028) return null; last[n] = now;
-    const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; s.playbackRate.value = rate; g.gain.value = v; s.connect(g); if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(fx); } else g.connect(fx); s.start(now, t[0], t[1]); return s;
+    const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; s.playbackRate.value = rate; g.gain.value = v; s.connect(g); if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(fx); } else g.connect(fx); s.start(now, t[0] + (lead[t[2] || 'sfx'] || 0), t[1]); return s;
   }
   /** The Blue Line going over: two trains, eleven seconds, one coming from the right and one leaving that way, loudest about where a runner gets there. */
   let passing = null;
@@ -53,7 +60,7 @@ const Snd = (() => {
   }
   function say(n, v = 1, delay = 0, under = 0) { const b = voice[n]; if (!b || !awake()) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = /left|oops/.test(n) ? .96 + Math.random() * .08 : 1; g.gain.value = v; s.connect(g); g.connect(vox); s.start(ctx.currentTime + delay); if (under) duck(delay + b.duration, under); return s; }
   function speak(k) {
-    const who = ['pau_', 'fra_', 'oak_', 'hon_'][(Main.test ? Main.test.runner : opt.runner) | 0]; if (!ctx) return;
+    const who = runner(); if (!ctx) return;
     if (k === 'left' || k === 'wall') { const t = ctx.currentTime; if (k === 'left' && t - leftT < 8) return play('hop', 1, 1.5); leftT = t; let n; do n = Math.random() * 6 | 0; while (n === leftN); leftN = n; return say(who + 'left' + n, .85); } // the bubble shows every time; the voice does not nag, except at a wall, where it is the whole point
     if (k.startsWith('oops')) return say(who + k, .9); if (k === 'high') return say(who + 'high', 1, 0, .6);
     if (k === 'finish') { late = say(Game.C.bye || (Game.dir === 'E' ? 'at_ashland' : 'at_ridgeway'), .72, 4.9); return; } say(k, .72, k.startsWith('at_') ? .95 : k === 'doors' || k === 'aboard' || k === 'used' ? .62 : .25, .55);
@@ -70,9 +77,9 @@ const Snd = (() => {
   }
   /** Play something. If a race track is still on its way, the title tune keeps the room warm, and a lost file is asked for again. */
   function song(n, at) {
-    want = n; clearTimeout(again); if (!n || !SONG[n].cho) final = false; if (!ctx || cur && cur.n === n) return;
+    want = n; clearTimeout(again); if (!n || !SONG[n].cho) final = false; cast(); if (!ctx || cur && cur.n === n) return;
     if (n && !songs[n] && SONG[n].cho && songs.title && at === undefined) { if (!cur) begin('title', songs.title); } else stopCur(n ? .2 : .35);
-    if (n) prep(n).then(b => { if (want !== n || cur && cur.n === n) return; stopCur(.1); begin(n, b, at); }).catch(() => { if (want === n) again = setTimeout(() => { if (want === n) song(n, at); }, 2000); });
+    if (n) prep(n).then(b => { if (/^(run|old|new)/.test(n)) for (const k of ['finish', 'last', 'out']) if (!songs[k]) get(k + '.mp3').catch(() => {}); if (want !== n || cur && cur.n === n) return; stopCur(.1); begin(n, b, at); }).catch(() => { if (want === n) again = setTimeout(() => { if (want === n) song(n, at); }, 2000); });
   }
   /** The last gate is behind you: cut to the final chorus on the next bar line and go round it until somebody stops the band. */
   function climax() {
@@ -87,15 +94,15 @@ const Snd = (() => {
   /** Time has moved on: the next arrangement comes in on its own pickup bar, and the one after it starts to get ready. */
   function era(k) { const n = 'old' + k; stopCur(.08); song(n, 0); if (SONG['old' + (k + 1)]) setTimeout(() => { if (want === n) prep('old' + (k + 1)).catch(() => {}); }, 4000); }
   /** Everything one of the other routes needs before it starts. Missing sounds are no reason not to go. */
-  function pack(k) { const m = MORE[k]; if (!m) return Promise.resolve(); if (m.p) { fill(k); return m.p; } return m.p = Promise.all([k + '.wav', m.song + '.mp3', ...m.say.map(v => 'v_' + v + '.mp3')].map(f => get(f))).then(() => fill(k), () => { m.p = null; }); }
-  function fill(k) { const m = MORE[k]; if (!ctx || m.done) return; m.done = 1; get(k + '.wav').then(b => decode(b)).then(b => { bank[k] = b; Object.assign(TABLE, m.fx); delete raw[k + '.wav']; }).catch(() => { m.done = 0; }); for (const v of m.say) get('v_' + v + '.mp3').then(b => decode(b)).then(b => { voice[v] = b; delete raw['v_' + v + '.mp3']; }).catch(() => {}); prep(m.song).catch(() => {}); }
+  function pack(k) { const m = MORE[k]; if (!m) return Promise.resolve(); if (m.p) { fill(k); return m.p; } return m.p = Promise.all([k + '.mp3', m.song + '.mp3', ...m.say.map(v => 'v_' + v + '.mp3')].map(f => get(f))).then(() => fill(k), () => { m.p = null; }); }
+  function fill(k) { const m = MORE[k]; if (!ctx || m.done) return; m.done = 1; effects(k).then(b => { bank[k] = b; Object.assign(TABLE, m.fx); }).catch(() => { m.done = 0; }); m.say.forEach(learn); prep(m.song).catch(() => {}); }
   /** While choosing a station: come in on the hook. */
   function preview(i) { const n = 'run' + i; stopCur(.1); want = n; play('dial', .6); clearTimeout(loadT); loadT = setTimeout(() => { if (want === n) song(n, SONG[n].hook); }, 160); }
   function muffle(k) { if (musF) musF.frequency.setTargetAtTime(k ? 700 : 19000, ctx.currentTime, k ? .08 : .22); }
   /** Sounds that follow something in the world, such as the bucket drummer, who plays along. level 0 stops it. */
   function near(n, lv, pan = 0) {
     if (!ctx || !TABLE[n]) return; const buf = TABLE[n][2] ? bank[TABLE[n][2]] : sfx; if (!buf) return; let l = live.get(n); const t = ctx.currentTime;
-    if (lv > .01 && !l && awake()) { const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null, q = TABLE[n], bpm = (SONG[cur ? cur.n : want] || {}).bpm || 126, bar = 240 / bpm; s.buffer = buf; s.loop = true; s.loopStart = q[0]; s.loopEnd = q[0] + q[1]; s.playbackRate.value = q[1] / bar; g.gain.value = 0; s.connect(g); if (p) { g.connect(p); p.connect(fx); } else g.connect(fx); s.start(cur ? cur.t0 + Math.ceil((t - cur.t0) / bar) * bar : t, q[0]); l = { s, g, p }; live.set(n, l); }
+    if (lv > .01 && !l && awake()) { const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null, q = TABLE[n], q0 = q[0] + (lead[q[2] || 'sfx'] || 0), bpm = (SONG[cur ? cur.n : want] || {}).bpm || 126, bar = 240 / bpm; s.buffer = buf; s.loop = true; s.loopStart = q0; s.loopEnd = q0 + q[1]; s.playbackRate.value = q[1] / bar; g.gain.value = 0; s.connect(g); if (p) { g.connect(p); p.connect(fx); } else g.connect(fx); s.start(cur ? cur.t0 + Math.ceil((t - cur.t0) / bar) * bar : t, q0); l = { s, g, p }; live.set(n, l); }
     if (!l) return; if (lv <= .01) { try { l.g.gain.setTargetAtTime(0, t, .05); l.s.stop(t + .3); } catch (e) { /* gone */ } live.delete(n); return; } l.g.gain.setTargetAtTime(lv, t, .05); if (l.p) l.p.pan.value = pan;
   }
   /** Nothing in the world is making noise any more. */
@@ -106,5 +113,5 @@ const Snd = (() => {
   const clock = n => cur && cur.n === n && ctx.state === 'running' ? ctx.currentTime - cur.t0 : 0;
   /** Pick a tune up again at the spot the picture has reached. */
   function cue(n) { stopCur(.07); song(n); }
-  return { get quiet() { return quiet; }, set quiet(v) { quiet = v; if (v) for (const n of [...live.keys()]) near(n, 0); }, TABLE, SONG, MORE, VOICES, cue, era, pack, pass, still, clock, init, unlock, play, note, step, voice: speak, chime, climax, music: song, prep(n) { prep(n).catch(() => {}); }, preview, high, muffle, near, mute, pause() { hushed = true; for (const n of [...live.keys()]) near(n, 0); if (ctx) ctx.suspend().catch(() => {}); }, resume() { hushed = false; if (ctx) ctx.resume().catch(() => {}); }, get state() { return { ctx: ctx && ctx.state, want, cur: cur && cur.n, sfx: !!sfx, voices: Object.keys(voice).length, songs: Object.keys(songs), mus: mus && +mus.gain.value.toFixed(3) }; } };
+  return { get quiet() { return quiet; }, set quiet(v) { quiet = v; if (v) for (const n of [...live.keys()]) near(n, 0); }, TABLE, SONG, MORE, clickAt, cue, era, pack, pass, still, clock, init, unlock, play, note, step, voice: speak, chime, climax, music: song, prep(n) { prep(n).catch(() => {}); }, preview, high, muffle, near, mute, pause() { hushed = true; for (const n of [...live.keys()]) near(n, 0); if (ctx) ctx.suspend().catch(() => {}); }, resume() { hushed = false; if (ctx) ctx.resume().catch(() => {}); }, get state() { return { ctx: ctx && ctx.state, want, cur: cur && cur.n, sfx: !!sfx, voices: Object.keys(voice).length, songs: Object.keys(songs), mus: mus && +mus.gain.value.toFixed(3) }; } };
 })();

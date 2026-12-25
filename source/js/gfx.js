@@ -28,12 +28,13 @@ const Gfx = (() => {
   function paste(b, w, h, x, y) { for (let j = 0; j < h; j++) { const Y = y + j; if (Y >= 0 && Y < H) { const x0 = Math.max(0, -x), x1 = Math.min(w, W - x); if (x1 > x0) fb.set(b.subarray(j * w + x0, j * w + x1), Y * W + x + x0); } } }
 
   async function load(base, onProgress, from = ART, pages = []) {
-    let done = 0;
-    await Promise.all(from.pages.map(async (f, i) => {
-      for (let go = 0; ; go++) try { const r = await fetch(base + f, go ? { cache: 'reload' } : undefined); if (!r.ok) throw new Error(f + ' ' + r.status); const b = await r.arrayBuffer(); if ((go < 2 || from !== ART) && from.bytes && b.byteLength !== from.bytes[i]) throw new Error('stale ' + f); /* a cached sheet from an older build */ pages[i] = await PNG.decode(b); break; } catch (e) { if (go > 1) throw e; await new Promise(k => setTimeout(k, 400 + go * 900)); }
-      onProgress(++done / from.pages.length);
+    // px: the public site's packed pictures (js/px.js). Otherwise PNG sheets.
+    let done = 0; const bags = [], files = from.px || from.pages.map((f, i) => ({ f, n: from.bytes && from.bytes[i], lo: i }));
+    await Promise.all(files.map(async (q, i) => {
+      for (let go = 0; ; go++) try { const early = !go && window.EARLY && EARLY[base + q.f] /* the public page asks for the first ones before this script is here */, r = await (early || fetch(base + q.f, go ? { cache: 'reload' } : undefined)); if (!r.ok) throw new Error(q.f + ' ' + r.status); const b = await r.arrayBuffer(); if ((q.t || go < 2 || from !== ART) && q.n && b.byteLength !== q.n) throw new Error('stale ' + q.f); /* a cached sheet from an older build */ if (q.t) bags[i] = await Px.open(b, q); else pages[q.lo] = await PNG.decode(b); break; } catch (e) { if (go > 1) throw e; await new Promise(k => setTimeout(k, 400 + go * 900)); }
+      onProgress(++done / files.length);
     }));
-    for (const n in from.spr) S[n] = from.spr[n].map(fr => fr.map(([p, x, y, w, h, ax, ay, ppf]) => ({ src: pages[p].px, pw: pages[p].w, o: y * pages[p].w + x, w, h, ax, ay, ppf })));
+    if (from.px) Object.assign(S, ...bags); else for (const n in from.spr) S[n] = from.spr[n].map(fr => fr.map(([p, x, y, w, h, ax, ay, ppf]) => ({ src: pages[p].px, pw: pages[p].w, o: y * pages[p].w + x, w, h, ax, ay, ppf })));
   }
 
   /** Art that belongs to one route only is fetched the first time somebody goes there. */

@@ -50,34 +50,14 @@ addEventListener('error', function (e) {
   addEventListener('pointerdown', function () { if (document.getElementById('load')) location.reload(); }); // and never once the game is up
 }, true);
 </script>
-<script src="assets/art.js?v=9a55925ce7"></script>
-<script src="js/png.js?v=9a55925ce7"></script>
-<script src="js/words.js?v=9a55925ce7"></script>
-<script src="js/gfx.js?v=9a55925ce7"></script>
-<script src="js/signs.js?v=9a55925ce7"></script>
-<script src="js/high.js?v=9a55925ce7"></script>
-<script src="js/course.js?v=9a55925ce7"></script>
-<script src="js/ell.js?v=9a55925ce7"></script>
-<script src="js/world.js?v=9a55925ce7"></script>
-<script src="js/actors.js?v=9a55925ce7"></script>
-<script src="js/ends.js?v=9a55925ce7"></script>
-<script src="js/rail.js?v=9a55925ce7"></script>
-<script src="js/lake.js?v=9a55925ce7"></script>
-<script src="js/audio.js?v=9a55925ce7"></script>
-<script src="js/replay.js?v=9a55925ce7"></script>
-<script src="js/game.js?v=9a55925ce7"></script>
-<script src="js/ui.js?v=9a55925ce7"></script>
-<script src="js/input.js?v=9a55925ce7"></script>
-<script src="js/flyin.js?v=9a55925ce7"></script>
-<script src="js/cast.js?v=9a55925ce7"></script>
-<script src="js/screens.js?v=9a55925ce7"></script>
-<script src="js/main.js?v=9a55925ce7"></script>
-<script src="js/oops.js?v=9a55925ce7" async></script>
+<script>var EARLY = {}; ["assets/cast1.px?v=f55902d5", "assets/cast2.px?v=6abd60bf", "assets/world1.px?v=7475d519", "assets/world2.px?v=eff012ce", "assets/city.px?v=9df6c705"].forEach(function (u) { if (window.fetch) (EARLY[u] = fetch(u)).catch(function () {}); });</script>
+<script src="js/game.js?v=23f8d1a01c"></script>
+<script src="js/oops.js?v=23f8d1a01c" async></script>
 <script>
 // A phone can wake a sleeping tab with the page it had yesterday, and never ask whether there is a newer one. So ask. If there is, load it:
 // on the title screen, never during a run, and once for each version, so that it cannot go round in circles.
 (function () {
-  var mine = '9a55925ce7', newer = '', asked = 0;
+  var mine = '23f8d1a01c', newer = '', asked = 0;
   function ask() {
     if (document.hidden || newer || Date.now() - asked < 60000) return; asked = Date.now();
     fetch('build.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { t = t.trim(); if (/^[0-9a-f]{10}$/.test(t) && t !== mine) { newer = t; swap(); } }).catch(function () { /* no signal: play on */ });
