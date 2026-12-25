@@ -209,7 +209,7 @@ const About = (() => {
     catch (e) { Gfx.home(); if (!frame.bad) { frame.bad = 1; console.error(e); Oops.tell('about', e); } }
   }
   async function open(at) {
-    from = at === 'how' ? 'how' : 'title'; const l = Words.lang || 'en'; if (l !== 'en' && !table) { try { table = await (await fetch('assets/about.json')).json(); } catch (e) { table = null; Oops.tell('about words', e); } } told = l; if (!root || built !== told) build(); for (const q of tiles) q.done = false;
+    from = at === 'how' ? 'how' : 'title'; const l = Words.lang || 'en'; if (l !== 'en' && !table) { try { table = await (await fetch('assets/about.json?v=9a55925ce7')).json(); } catch (e) { table = null; Oops.tell('about words', e); } } told = l; if (!root || built !== told) build(); for (const q of tiles) q.done = false;
     root.hidden = false; root.scrollTop = 0; run.x = run.to = run.dist = 0; run.still = 9; time.to = time.at = 0; time.drawn = -1; fit(); title = title || document.title; document.title = t('The Bloomingdale Trail'); try { if (location.hash !== '#about') { window.history.pushState({ about: 1 }, '', '#about'); pushed = true; } } catch (e) { /* some frames do not allow it */ }
     document.getElementById('screen').blur(); root.focus({ preventScroll: true }); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); Gfx.loadPack('about').catch(e => Oops.tell('pack about', e)); if (!sheet) pictures().catch(e => Oops.tell('about pictures', e));
   }

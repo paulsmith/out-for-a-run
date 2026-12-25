@@ -49,7 +49,7 @@ const Bench = (() => {
   /** An outline of a sound, drawn as bars. t: how far along, 0 to 1. */
   const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
   function wave(cv, env, t = -1, o = {}) { const k = Math.min(3, devicePixelRatio || 1), w = Math.max(40, Math.round(cv.clientWidth * k)), hh = Math.max(20, Math.round(cv.clientHeight * k)), c = cv.getContext('2d'), n = Math.min(env.length, Math.floor(w / (3 * k))), bw = w / n; if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; } c.clearRect(0, 0, w, hh); for (const [a, z, col] of o.bands || []) { c.fillStyle = col; c.fillRect(a * w, 0, (z - a) * w, hh); } for (let i = 0; i < n; i++) { let m = 0; for (let j = Math.floor(i * env.length / n), e = Math.max(j + 1, Math.floor((i + 1) * env.length / n)); j < e; j++) m = Math.max(m, env[j]); const q = Math.max(k, m / 255 * (hh - 4 * k)); c.fillStyle = i / n < t ? o.lit || '#ffd83c' : o.col || '#8fc0e4'; c.fillRect(i * bw, (hh - q) / 2, Math.max(1, bw - k), q); } if (t >= 0) { c.fillStyle = '#fff'; c.fillRect(Math.round(t * w) - k / 2, 0, Math.max(1, k), hh); } }
-  let facts_ = null; const data = () => facts_ || (facts_ = fetch('assets/bench.json').then(r => { if (!r.ok) throw new Error('bench ' + r.status); return r.json(); }).catch(e => { facts_ = null; throw e; }));
+  let facts_ = null; const data = () => facts_ || (facts_ = fetch('assets/bench.json?v=9a55925ce7').then(r => { if (!r.ok) throw new Error('bench ' + r.status); return r.json(); }).catch(e => { facts_ = null; throw e; }));
   /** The light of every stage, under a name a person would use, plus the sprites' own plain colors. */
   const PLAIN = { sky: ['#8a94a0', '#8a94a0', '#8a94a0', '#8a94a0', '#8a94a0', '#8a94a0'], amb: [1, 1, 1], add: [0, 0, 0], haze: [138, 148, 160], thick: 0, night: 0, sat: 1 };
   function lights() { const L = [['', 'Plain', '', 0]], seen = new Set(); for (const [k, R] of Object.entries(Course.ROUTES)) for (const [i, st] of Course.STAGES[k].entries()) if (!seen.has(st.light)) { seen.add(st.light); L.push([st.light, cases(st.title), k, i]); } return L; }
@@ -93,7 +93,7 @@ const Bench = (() => {
 
   // every other page is a file of its own, fetched when it is first opened
   for (const [id, name] of [['sprites', 'Sprites'], ['music', 'Music'], ['speech', 'Speech'], ['sounds', 'Sounds'], ['light', 'Backgrounds'], ['course', 'Course'], ['scenes', 'Scenes'], ['art', 'Art and signs'], ['crowd', 'Crowd'], ['words', 'Words'], ['rules', 'Rules']]) TABS.push({ id, name, late: 1 });
-  const page = (id, def) => Object.assign(TABS.find(t => t.id === id), def), files = {}, script = f => files[f] || (files[f] = new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'js/bench/' + f + '.js'; e.onload = ok; e.onerror = () => { delete files[f]; no(new Error(f)); }; document.head.append(e); }));
+  const page = (id, def) => Object.assign(TABS.find(t => t.id === id), def), files = {}, script = f => files[f] || (files[f] = new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'js/bench/' + f + '.js?v=9a55925ce7'; e.onload = ok; e.onerror = () => { delete files[f]; no(new Error(f)); }; document.head.append(e); }));
 
   // ---- the frame around the pages -------------------------------------------------------------------------------
   let root = null, main = null, nav = null, cur = null;
