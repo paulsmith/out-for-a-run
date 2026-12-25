@@ -51,17 +51,17 @@ static inline uint32_t hsh(uint32_t h) { h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h 
 void pic(int id) {
   R *a = r + id, *pa = a->par >= 0 ? r + a->par : 0, *pv = a->prv >= 0 ? r + a->prv : 0; int w = a->w, h = a->h, hp = pa != 0, hq = pv != 0;
   for (int i = 0; i < 3; i++) fill(rows[i], 0, w + 8); uint8_t *c = rows[0] + 2, *n1 = rows[1] + 2, *n2 = rows[2] + 2;
-  if (pa) for (int x = 0; x < w; x++) { int64_t f = ((int64_t)(2 * (x - a->ax) + 1) * pa->q * 64) / a->q + (int64_t)pa->ax * 128; mx[x] = f >> 7; me[x] = mx[x] + ((f & 127) < 64 ? -1 : 1); }
+  if (pa) for (int x = 0; x < w; x++) { int64_t f = ((int64_t)(2 * (x - a->ax) + 1) * pa->q * 64) / a->q + (int64_t)pa->ax * 128; int m = f >> 7, e = m + ((f & 127) < 64 ? -1 : 1); mx[x] = m >= 0 && m < pa->w ? m : pa->w; me[x] = e >= 0 && e < pa->w ? e : pa->w; }   // off the edge: its empty column
   for (int y = 0; y < h; y++) {
     uint8_t *src = AT(a, 0, y); if (!DEC) for (int x = 0; x < w; x++) c[x] = src[x];
     if (pa) {
       int64_t f = ((int64_t)(2 * (y - a->ay) + 1) * pa->q * 64) / a->q + (int64_t)pa->ay * 128; int Y = f >> 7, Y2 = Y + ((f & 127) < 64 ? -1 : 1);
-      uint8_t *q0 = Y >= 0 && Y < pa->h ? AT(pa, 0, Y) : 0, *q1 = Y2 >= 0 && Y2 < pa->h ? AT(pa, 0, Y2) : 0;
-      for (int x = 0; x < w; x++) { int m = mx[x], e = me[x], mi = m >= 0 && m < pa->w, ei = e >= 0 && e < pa->w; PA0[x] = q0 && mi ? q0[m] : 0; PAE[x] = q0 && ei ? q0[e] : 0; PA1[x] = q1 && mi ? q1[m] : 0; PAR[x] = q1 && ei ? q1[e] : 0; }
+      uint8_t *q0 = AT(pa, 0, Y >= 0 && Y < pa->h ? Y : pa->h), *q1 = AT(pa, 0, Y2 >= 0 && Y2 < pa->h ? Y2 : pa->h);   // or its empty row
+      for (int x = 0; x < w; x++) { int m = mx[x], e = me[x]; PA0[x] = q0[m]; PAE[x] = q0[e]; PA1[x] = q1[m]; PAR[x] = q1[e]; }
     }
     if (pv) {
-      int Y = y - a->ay + pv->ay, dx = pv->ax - a->ax; uint8_t *q0 = Y >= 0 && Y < pv->h ? AT(pv, 0, Y) : 0, *q1 = Y + 1 >= 0 && Y + 1 < pv->h ? AT(pv, 0, Y + 1) : 0;
-      for (int x = 0; x <= w; x++) { int m = x + dx, i = m >= 0 && m < pv->w; PV0[x] = q0 && i ? q0[m] : 0; PV1[x] = q1 && i ? q1[m] : 0; }
+      int Y = y - a->ay + pv->ay, dx = pv->ax - a->ax; uint8_t *q0 = AT(pv, dx, Y >= 0 && Y < pv->h ? Y : pv->h), *q1 = AT(pv, dx, Y + 1 >= 0 && Y + 1 < pv->h ? Y + 1 : pv->h); int a0 = dx < 0 ? -dx : 0, a1 = pv->w - dx; if (a0 > w + 1) a0 = w + 1; if (a1 > w + 1) a1 = w + 1; if (a1 < a0) a1 = a0;
+      for (int x = 0; x < a0; x++) PV0[x] = PV1[x] = 0; for (int x = a0; x < a1; x++) { PV0[x] = q0[x]; PV1[x] = q1[x]; } for (int x = a1; x <= w; x++) PV0[x] = PV1[x] = 0;
     }
     int x = 0, lim = 0;
     while (x < w) {
@@ -78,20 +78,21 @@ void pic(int id) {
       }
       int NW = n1[x - 1], NE = n1[x + 1], WW = c[x - 2], NN = n2[x], v = c[x], p = 0, pe = 0, ps = 0, pr = 0, q0 = 0, qe = 0, qs = 0;
       if (hp) { p = PA0[x]; pe = PAE[x]; ps = PA1[x]; pr = PAR[x]; } if (hq) { q0 = PV0[x]; qe = PV0[x + 1]; qs = PV1[x]; }
-      int cand[8], nc = 0;
-#define ADD(V) { int V_ = (V), k_ = 0; for (; k_ < nc; k_++) if (cand[k_] == V_) break; if (k_ == nc) cand[nc++] = V_; }
-      if (hp) { ADD(p) } else if (hq) ADD(q0) ADD(W1) ADD(N) if (hp && hq) ADD(q0) if (hp) { ADD(pe) ADD(ps) } ADD(NE) ADD(NW) if (nc > 6) nc = 6;
       uint32_t eq = (W1 == N) | (N == NW) << 1 | (N == NE) << 2 | (W1 == NW) << 3 | (WW == W1) << 4 | (NN == N) << 5, pq = hp ? ((p == W1) | (p == N) << 1 | (p == pe) << 2 | (p == ps) << 3 | (p == pr) << 4) : 0, vq = hq ? ((q0 == W1) | (q0 == N) << 1 | (q0 == qe) << 2 | (q0 == qs) << 3 | 1 << 4) : 0;
       uint32_t c0 = (eq | pq << 6 | vq << 11 | (uint32_t)hp << 16) * 0x9E3779B1u; c0 = (c0 ^ c0 >> 14) & 16383;
-      uint32_t h1 = (uint32_t)(W1 | N << 8 | NW << 16 | (uint32_t)NE << 24) * 0x9E3779B1u, h2 = (uint32_t)(p | pe << 8 | ps << 16 | (uint32_t)q0 << 24) * 0x85EBCA6Bu + W1 * 0x165667B1u, h3 = (uint32_t)(W1 | N << 8 | 1 << 16) * 0xC2B2AE35u; int hit = -1;
-      for (int i = 0; i < nc; i++) {
-        uint32_t *t = &A[c0 << 3 | i]; int s = *t >> 8, b = v == cand[i];
+      // likely colors, best first. Most dots are the first one, so the rest of the list is only looked at after a miss
+      int like[8], nl = 0, was[6], i = 0, hit = -1; uint32_t h1 = 0, h2 = 0, h3 = 0;
+      if (hp) like[nl++] = p; else if (hq) like[nl++] = q0; like[nl++] = W1; like[nl++] = N; if (hp && hq) like[nl++] = q0; if (hp) { like[nl++] = pe; like[nl++] = ps; } like[nl++] = NE; if (nl < 8) like[nl++] = NW;
+      for (int l = 0; l < nl && i < 6; l++) {
+        int g = like[l], again = 0; for (int k = 0; k < i; k++) again |= was[k] == g; if (again) continue;
+        uint32_t *t = &A[c0 << 3 | i]; int s = *t >> 8, b = v == g;
         if (s > SURE || s < 65536 - SURE) { b = bit(s, b); up(t, b, 60); }   // as good as certain: no need to ask the others
         else {
-          int g = cand[i]; uint32_t cc = (uint32_t)(g + 1) * 0x27D4EB2Fu + i * 0x3C6EF372u;
+          if (!h1) { h1 = (uint32_t)(W1 | N << 8 | NW << 16 | (uint32_t)NE << 24) * 0x9E3779B1u; h2 = (uint32_t)(p | pe << 8 | ps << 16 | (uint32_t)q0 << 24) * 0x85EBCA6Bu + W1 * 0x165667B1u; h3 = (uint32_t)(W1 | N << 8 | 1 << 16) * 0xC2B2AE35u; }
+          uint32_t cc = (uint32_t)(g + 1) * 0x27D4EB2Fu + i * 0x3C6EF372u;
           b = mix(t, &B[hsh(h1 + cc)], &D[hsh(h2 + cc)], &D[hsh(h3 + cc)], &W[(i * 32 + ((W1 == g) | (N == g) << 1 | (hp && p == g) << 2 | (hq && q0 == g) << 3 | hp << 4)) * 4], b);
         }
-        if (b) { hit = cand[i]; break; }
+        if (b) { hit = g; break; } was[i++] = g;
       }
       if (hit < 0) { int t = 1, o = hp ? p : hq ? q0 : NW; for (int k = 7; k >= 0; k--) { int b = mix(&LT[t | N << 8], &LT[t | W1 << 8], &LT[t | o << 8 | 1 << 16], &LT[t | 1 << 16], &W[(192 + k) * 4], v >> k & 1); t = t * 2 + b; } hit = t & 255; }
       c[x++] = hit;
