@@ -1,0 +1,6 @@
+{
+	// Cloudflare serves the folder as it is. There is nothing to build.
+	"name": "out-for-a-run",
+	"compatibility_date": "2026-12-25",
+	"assets": { "directory": "./public" }
+}
