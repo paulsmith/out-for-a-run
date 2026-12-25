@@ -51,13 +51,13 @@ addEventListener('error', function (e) {
 }, true);
 </script>
 <script>var EARLY = {}; ["assets/cast1.px?v=f55902d5", "assets/cast2.px?v=6abd60bf", "assets/world1.px?v=7475d519", "assets/world2.px?v=eff012ce", "assets/city.px?v=9df6c705"].forEach(function (u) { if (window.fetch) (EARLY[u] = fetch(u)).catch(function () {}); });</script>
-<script src="js/game.js?v=b45dfa2f89"></script>
-<script src="js/oops.js?v=b45dfa2f89" async></script>
+<script src="js/game.js?v=b1b9253bf8"></script>
+<script src="js/oops.js?v=b1b9253bf8" async></script>
 <script>
 // A phone can wake a sleeping tab with the page it had yesterday, and never ask whether there is a newer one. So ask. If there is, load it:
 // on the title screen, never during a run, and once for each version, so that it cannot go round in circles.
 (function () {
-  var mine = 'b45dfa2f89', newer = '', asked = 0;
+  var mine = 'b1b9253bf8', newer = '', asked = 0;
   function ask() {
     if (document.hidden || newer || Date.now() - asked < 60000) return; asked = Date.now();
     fetch('build.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { t = t.trim(); if (/^[0-9a-f]{10}$/.test(t) && t !== mine) { newer = t; swap(); } }).catch(function () { /* no signal: play on */ });
