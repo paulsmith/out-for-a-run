@@ -3,7 +3,7 @@
 // It never says who: no name, no IP address, no cookies, and no recording of anybody playing. The reports go to /oops on this same address, and src/worker.js hands them on.
 // It comes in after the game is up, and the game does not notice if it never does.
 (() => {
-  const DSN = 'https://d42ade5f453e6ffe4c7f3e7cc6384b4f@o4512660824915968.ingest.us.sentry.io/4512660830617600', RELEASE = 'out-for-a-run@2026.12.25-d2df594', HOST = 'bloomingdaletrail.run';
+  const DSN = 'https://d42ade5f453e6ffe4c7f3e7cc6384b4f@o4512660824915968.ingest.us.sentry.io/4512660830617600', RELEASE = 'out-for-a-run@2026.12.25-59ba086', HOST = 'bloomingdaletrail.run';
   const live = location.hostname === HOST, ask = new URLSearchParams(location.search).get('oops'); // ?oops=test on the end of the address sends one report on purpose, to see that they get through
   if (!live && ask === null) return;
   const MOST = 8, said = new Set(); let S = null, sent = 0; // however badly things go, one visit sends a handful of reports at most

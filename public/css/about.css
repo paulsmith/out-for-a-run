@@ -1,0 +1,74 @@
+/* About the trail: the path along the top, the wall under it, and three panels painted on the wall. --p is one pixel of a picture. */
+@font-face { font-family: "Jersey 25"; src: url(jersey-25.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: "Jersey 25"; src: url(jersey-25x.woff2) format('woff2'); font-display: swap; unicode-range: U+0104-0107, U+0118-0119, U+0141-0144, U+015A-015B, U+0179-017C; }
+@font-face { font-family: Overpass; font-weight: 600; src: url(overpass-600.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Overpass; font-weight: 800; src: url(overpass-800.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Overpass; font-weight: 600; src: url(overpass-600x.woff2) format('woff2'); unicode-range: U+0104-0107, U+0118-0119, U+0141-0144, U+015A-015B, U+0179-017C; }
+@font-face { font-family: Overpass; font-weight: 800; src: url(overpass-800x.woff2) format('woff2'); unicode-range: U+0104-0107, U+0118-0119, U+0141-0144, U+015A-015B, U+0179-017C; }
+#about { --ink: #14101c; --paper: #fffaf0; --go: #e2510f; --yes: #0b7a4a; --no: #d8283c; --o: 2px; --show: "Jersey 25", "PingFang SC", "PingFang TC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  position: fixed; inset: 0; z-index: 5; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y pinch-zoom; outline: none; -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  background: #cfc8ba var(--concrete) 50% 0 / calc(176 * var(--p)) auto; background-attachment: local; image-rendering: pixelated; color: var(--ink); font: 600 17px/1.45 Overpass, "PingFang SC", "PingFang TC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif; }
+#about[hidden], #about [hidden] { display: none !important; }
+#about *, #about *::before, #about *::after { box-sizing: border-box; }
+#about canvas { display: block; image-rendering: pixelated; }
+#about button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#about :focus-visible { outline: 3px solid #1c6cf0; outline-offset: 3px; }
+#about .top { position: sticky; top: 0; z-index: 3; overflow: hidden; box-shadow: 0 4px 0 rgba(20, 16, 28, .22); }
+#about .strip { touch-action: manipulation; cursor: pointer; }
+#about .x { position: absolute; right: max(4px, env(safe-area-inset-right)); top: 4px; width: 48px; height: 48px; display: grid; place-items: center; }
+#about .x span { width: 36px; height: 36px; background: #161c46; border: 2px solid #fff; box-shadow: 0 0 0 2px var(--ink); position: relative; }
+#about .x span::before, #about .x span::after { content: ""; position: absolute; left: 6px; top: 14px; width: 20px; height: 4px; background: #fff; transform: rotate(45deg); } #about .x span::after { transform: rotate(-45deg); }
+#about .in { max-width: 560px; margin: 0 auto; padding: 0 18px; }
+#about section { position: relative; padding: 30px 0; }
+#about h1, #about h2 { font-family: var(--show); font-weight: 400; margin: 0; text-wrap: balance; }
+#about h1 { font-size: clamp(56px, 17vw, 96px); line-height: .80; color: #fff; padding-bottom: 8px; text-shadow: var(--o) 0 var(--ink), calc(-1 * var(--o)) 0 var(--ink), 0 var(--o) var(--ink), 0 calc(-1 * var(--o)) var(--ink), var(--o) var(--o) var(--ink), calc(-1 * var(--o)) var(--o) var(--ink), var(--o) calc(-1 * var(--o)) var(--ink), calc(-1 * var(--o)) calc(-1 * var(--o)) var(--ink), 0 6px 0 var(--ink), 3px 8px 0 var(--go), 5px 8px 0 var(--go); }
+#about h2 { font-size: clamp(44px, 13vw, 64px); line-height: .84; }
+#about p { margin: 12px 0 0; max-width: 60ch; text-wrap: pretty; } #about .big { font-size: 20px; line-height: 1.38; font-weight: 800; margin-top: 16px; }
+#about .pane { position: relative; width: max-content; max-width: 100%; margin: 0 auto; overflow: hidden; }
+/* then and now: the picture runs from edge to edge on a phone */
+#about .lead { padding-bottom: 14px; } #about .then { padding-bottom: 10px; } #about .then .pane { margin: 14px 50% 0; transform: translateX(-50%); max-width: none; box-shadow: 0 0 0 3px var(--ink); }
+#about .time { position: relative; margin: 10px -10px 0; padding: 12px 0 2px; cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+#about .rail { position: relative; height: 26px; background: linear-gradient(var(--ink) 0 0) 0 8px / 100% 3px no-repeat, linear-gradient(var(--ink) 0 0) 0 15px / 100% 3px no-repeat, repeating-linear-gradient(90deg, #6a4a34 0 5px, transparent 5px 12px) 0 4px / 100% 18px no-repeat; }
+#about .rail i { position: absolute; top: -5px; width: 36px; height: 36px; margin-left: -18px; background: var(--go); border: 3px solid var(--ink); box-shadow: inset 0 0 0 3px #fff; }
+#about .years { display: grid; grid-template-columns: repeat(6, 1fr); text-align: center; padding: 10px 0 6px; font-family: var(--show); font-weight: 400; font-size: clamp(22px, 6.5vw, 32px); line-height: 1; color: #5a5348; } #about .years [data-on] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+#about .stack { display: grid; } #about .stack p { grid-area: 1 / 1; margin: 6px 0 0; font-size: 19px; visibility: hidden; } #about .stack p[data-on] { visibility: visible; }
+/* the painted panels */
+#about .quiz, #about .bingo, #about .visit { margin: 34px 0 46px; padding: 26px 0 26px; }
+#about .quiz { background: var(--quiz); color: #fff; } #about .bingo { background: var(--bingo); } #about .visit { background: var(--visit); color: #fff; }
+#about .quiz::before, #about .bingo::before, #about .visit::before, #about .quiz::after, #about .bingo::after, #about .visit::after { content: ""; position: absolute; left: 0; right: 0; background-size: calc(176 * var(--p)) auto; background-repeat: repeat-x; }
+#about .quiz::before, #about .bingo::before, #about .visit::before { height: calc(5 * var(--p)); bottom: calc(100% - 1px); } #about .quiz::after, #about .bingo::after, #about .visit::after { height: calc(14 * var(--p)); top: calc(100% - 1px); }
+#about .quiz::before { background-image: var(--quiz-a); } #about .quiz::after { background-image: var(--quiz-b); } #about .bingo::before { background-image: var(--bingo-a); } #about .bingo::after { background-image: var(--bingo-b); } #about .visit::before { background-image: var(--visit-a); } #about .visit::after { background-image: var(--visit-b); }
+#about .quiz h2 { color: #ffd83c; } #about .visit h2 { color: #fff; }
+/* the card */
+#about .card { background: var(--paper); color: var(--ink); margin: 18px auto 0; border: 3px solid var(--ink); box-shadow: 6px 6px 0 rgba(20, 16, 28, .5); width: max-content; max-width: 100%; }
+#about .card .pane { border-bottom: 3px solid var(--ink); } #about .card .body { width: 0; min-width: 100%; padding: 14px 16px 12px; display: flex; flex-direction: column; }
+#about .ask { margin: 0; font-size: 21px; line-height: 1.22; font-weight: 800; } #about .two { min-height: 2.44em; } #about .score { font: 400 44px/1 var(--show); text-align: center; margin: 4px 0 8px; }
+#about .foot { display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; } #about .foot p { margin: 10px 0 auto; } #about .foot b { display: block; font: 400 32px/1 var(--show); margin-bottom: 3px; color: var(--yes); } #about .foot .miss { color: var(--no); }
+#about .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 14px; }
+#about .pair button, #about .next, #about .go { min-height: 56px; padding: 4px 14px 2px; color: #fff; font: 400 32px/1 var(--show); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); margin-bottom: 5px; }
+#about .pair button:active, #about .next:active, #about .go:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+#about .yes { background: var(--yes); } #about .no { background: var(--no); } #about .next { background: #24567f; width: 100%; } #about .go { background: var(--go); width: 100%; max-width: 420px; display: block; margin: 0 auto 5px; min-height: 68px; font-size: 44px; }
+#about .stamp { position: absolute; right: 10px; bottom: 10px; padding: 5px 12px 2px; color: #fff; font: 400 34px/1 var(--show); border: 3px solid #fff; box-shadow: 0 0 0 3px var(--ink); animation: ab-stamp .16s steps(4) both; } @keyframes ab-stamp { from { transform: scale(2); opacity: 0; } }
+#about .dots { display: flex; gap: 6px; justify-content: center; margin-top: 12px; } #about .dots i { width: 14px; height: 14px; background: #d8d0c0; border: 2px solid var(--ink); } #about .dots [data-on] { background: #ffd83c; } #about .dots .ok { background: var(--yes); } #about .dots .bad { background: var(--no); }
+/* bingo */
+#about .bingo p { min-height: 2.9em; } #about .bingo .won { font: 400 46px/1 var(--show); min-height: 0; margin: 10px 0 -4px; }
+#about .grid { display: grid; grid-template-columns: repeat(3, max-content); justify-content: center; gap: 8px; margin-top: 12px; }
+#about .tile { background: var(--paper); border: 3px solid var(--ink); display: grid; grid-template-rows: auto 1fr; width: calc(68 * var(--p) + 6px); } #about .tile span { display: grid; place-items: center; min-height: 42px; padding: 4px 3px 2px; font-size: 14.5px; line-height: 1.1; font-weight: 800; text-align: center; overflow-wrap: anywhere; border-top: 3px solid var(--ink); }
+#about .tile[aria-pressed=true] span { background: #d81c30; color: #fff; } #about .tile[data-won] { box-shadow: 0 0 0 4px #fff; }
+#about .wipe { display: block; margin: 14px auto 0; min-height: 44px; padding: 0 12px; text-decoration: underline; text-underline-offset: 3px; }
+/* going there */
+#about dl { margin: 14px 0 0; } #about dl div { display: grid; grid-template-columns: 104px 1fr; gap: 10px; padding: 9px 0 7px; border-top: 2px solid rgba(255, 255, 255, .28); } #about dt { font-weight: 800; color: #ffd83c; } #about dd { margin: 0; text-wrap: pretty; }
+#about .friends { margin-top: 16px; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); padding: 14px 16px 16px; } #about .friends p { margin: 0 0 12px; } #about .friends b { display: block; font-weight: 800; font-size: 19px; line-height: 1.25; }
+#about .friends a { display: grid; place-items: center; min-height: 52px; padding: 5px 12px 2px; background: #24567f; color: #fff; font-weight: 800; font-size: 19px; text-decoration: none; border: 3px solid var(--ink); overflow-wrap: anywhere; text-align: center; }
+#about .end { padding: 8px 0 max(28px, env(safe-area-inset-bottom)); text-align: center; } #about .end p { font-size: 15px; margin: 18px auto 0; } #about .end a { color: inherit; }
+/* Chinese has no pixel face here, so it goes heavy instead, a little smaller, with more air between the lines */
+#about:lang(zh) h1, #about:lang(zh) h2, #about:lang(zh) .pair button, #about:lang(zh) .next, #about:lang(zh) .go, #about:lang(zh) .stamp, #about:lang(zh) .won, #about:lang(zh) .score, #about:lang(zh) .foot b { font-weight: 900; } #about:lang(zh) h1 { font-size: clamp(50px, 15vw, 84px); line-height: 1.06; } #about:lang(zh) h2 { font-size: clamp(36px, 11vw, 52px); line-height: 1.1; } #about:lang(zh) .pair button, #about:lang(zh) .next { font-size: 25px; } #about:lang(zh) .stamp { font-size: 26px; padding: 5px 12px; } #about:lang(zh) .go { font-size: 34px; } #about:lang(zh) .won { font-size: 36px; } #about:lang(zh) .foot b { font-size: 24px; } #about:lang(zh) .tile span { word-break: keep-all; overflow-wrap: normal; } #about:lang(zh) .years span:last-child { font-size: 20px; font-weight: 900; padding-top: 3px; }
+/* room for two columns: a tablet, a laptop, or a phone on its side */
+#about.wide .in { max-width: 1088px; padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left)); }
+#about.wide .then .two { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 32px; align-items: center; } #about.wide .then h2 { grid-column: 1 / -1; } #about.wide .then .pane { margin: 14px 0 0; transform: none; }
+#about.wide .card { display: grid; grid-template-columns: max-content minmax(0, 1fr); width: 100%; } #about.wide .card .pane { border-bottom: 0; align-self: start; overflow: visible; box-shadow: 0 3px 0 var(--ink); } #about.wide .card .body { width: auto; min-width: 0; padding: 18px 20px 14px; border-left: 3px solid var(--ink); } #about.wide .foot { flex: 1; }
+#about.wide .bingo .in { display: grid; grid-template-columns: minmax(0, 1fr) max-content; grid-template-rows: auto auto 1fr; column-gap: 40px; } #about.wide .bingo .grid { grid-area: 1 / 2 / 4 / 3; margin: 0; } #about.wide .wipe { margin: 14px 0 0; justify-self: start; align-self: start; padding: 0; } #about.wide .bingo p { min-height: 0; } #about.wide dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; } #about.wide dl div:last-child { grid-column: 1 / -1; } #about.wide .friends { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; } #about.wide .friends p { margin: 0; } #about.wide .friends a { padding: 5px 24px 2px; }
+@media (min-width: 900px) { #about { font-size: 19px; } #about .big { font-size: 24px; } #about .stack p { font-size: 22px; } }
+@media (max-width: 372px) { #about .pair button, #about .next { font-size: 26px; padding: 4px 2px 2px; } }
+@media (max-width: 350px) { #about h1 { font-size: 52px; } #about .years { font-size: 23px; } #about dl div { grid-template-columns: 88px 1fr; } #about .card .body { padding: 12px 12px 10px; } #about .tile span { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { #about .stamp { animation: none; } }
