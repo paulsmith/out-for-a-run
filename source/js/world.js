@@ -366,11 +366,12 @@ const dz = best * .92, X = cx + lx * s, q0 = 6 * dark, y3 = (rY * 7 + rY * rY * 
     { const z = NEAR, t = (z - pz[0]) / (pz[1] - pz[0]); if (pz[0] < z && pz[1] > z) { const y = C.y[base] + (C.y[base + 1] - C.y[base]) * t; pz[0] = z; ps[0] = cam.f / z; px[0] = cam.cx + (po[1] * t - cam.x) * ps[0]; py[0] = cam.hy + (cam.y - y) * ps[0]; pg[0] = cam.hy + cam.y * ps[0]; } else if (pz[1] <= z) { const t2 = (z - pz[1]) / (pz[2] - pz[1]), y = C.y[base + 1] + (C.y[base + 2] - C.y[base + 1]) * t2; pz[1] = z; ps[1] = cam.f / z; px[1] = cam.cx + (po[1] + (po[2] - po[1]) * t2 - cam.x) * ps[1]; py[1] = cam.hy + (cam.y - y) * ps[1]; pg[1] = cam.hy + cam.y * ps[1]; pz[0] = z - .01; px[0] = px[1]; py[0] = py[1]; ps[0] = ps[1]; pg[0] = pg[1]; } } // a segment entirely behind the lens collapses onto its far end
     if (C.el) El.begin(kit$, trainOn ? train : null);
     const end = C.cut || C.N; if (C.cut && base + D > end) { const n = end - base; if (n > 0) Ends.behind(cam, C, pz[n], po[n]); } // past the last of the straight part the ground is a real place, not a strip of road
-    let ai = 0; const nA = actors.length; while (ai < nA && actors[ai].z >= cam.z + pz[D] + SL) ai++; // beyond the horizon
+    // Which slab somebody is on is settled in whole numbers. Prizes lie exactly on the line between two, and there a comparison in feet comes out differently from one frame to the next.
+    const nA = actors.length, on = i => Math.floor(actors[i].z / SL + 1e-6) - base; let ai = 0; while (ai < nA && on(ai) > D) ai++; // beyond the horizon
     let owed = -1; const stand = n => { // whatever stands on one slab of ground: drawn once the slab in front is down, or that one would cover its toes and half its shadow
-      const sg = base + n, zlo = cam.z + pz[n];
-      let here = false; for (let i = ai; i < nA && actors[i].z >= zlo; i++) { const a = actors[i]; if (a.K && !a.K.item && (a.x > 12.2 || a.x < -12.2)) { here = true; break; } } for (const o of C.obj[sg]) if ((o.y === undefined || o.y === 0) && !o.over && !(o.late && n > 3) && !(here && o.tree)) thing(n, o, time);
-      while (ai < nA && actors[ai].z >= zlo) { actor(actors[ai], n); ai++; }
+      const sg = base + n;
+      let here = false; for (let i = ai; i < nA && on(i) >= n; i++) { const a = actors[i]; if (a.K && !a.K.item && (a.x > 12.2 || a.x < -12.2)) { here = true; break; } } for (const o of C.obj[sg]) if ((o.y === undefined || o.y === 0) && !o.over && !(o.late && n > 3) && !(here && o.tree)) thing(n, o, time);
+      while (ai < nA && on(ai) >= n) { actor(actors[ai], n); ai++; }
       if (here) for (const o of C.obj[sg]) if (o.tree && !o.y && !o.over) thing(n, o, time); // the planting is at the near edge of the slab, so anybody standing in the bed is behind it
       for (const o of C.obj[sg]) if (o.over) thing(n, o, time);
       if (C.late) for (const [q, o] of C.late) { const m = q - base; if (m > 3 && m <= D && Math.max(3, m - o.late) === n && q < end) { let y = H; for (let i = n + 1; i <= m; i++) if (py[i] < y) y = py[i]; thing(m, o, time, Math.ceil(y)); } } // names that hang beyond an arch of lights, a tunnel of leaves or a lamp are written over it, not under

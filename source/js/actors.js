@@ -65,7 +65,7 @@ const Actors = (() => {
     water: { s: 'water', fps: 5, v: 0, hw: 1.5, item: 1, still: 1, ft: 1.9, k: 1.4, min: 10, line: 1 }, pizza: { s: 'pizza', fps: 5, v: 0, hw: 1.6, item: 1, still: 1, ft: 1.4, k: 1.45, min: 8, line: 1 }, slice: { s: 'slice', fps: 5, v: 0, hw: .95, item: 1, still: 1, ft: 2.0, k: 1.2, min: 9 },
     giard: { s: 'giard', fps: 5, v: 0, hw: 1.5, item: 1, still: 1, ft: 1.8, k: 1.45, min: 10, line: 1 }, paleta: { s: 'pal', fps: 5, v: 0, hw: 1.5, item: 1, still: 1, ft: 1.9, k: 1.4, min: 10, line: 1 },
   };
-  const list = []; let time = 0;
+  const list = [], far = (p, q) => q.z - p.z; let time = 0; // far: farthest first, the order everything is drawn in
   /** Which outfits this kind can wear: all of them, or only those with the right skin or hair. */
   const wear = K => K.wear || (K.wear = World.cosPal.map((_, i) => i).filter(i => { const c = World.COSTUMES[i]; return (!K.skin || K.skin.includes(c[0])) && (!K.hair || K.hair === c[1]) && !(K.hat && K.hat.includes(c[5])) && !(K.scarf && c[5] === c[2]); }));
 
@@ -120,7 +120,7 @@ const Actors = (() => {
       { const e = ln ? wideAt(a.z) - 1 : a.lim || (a.split ? 11.4 : 11); tx = clamp(tx, -e, e); } const m = (a.split ? 14 : a.tail ? 11 : a.heard ? 9 : K.wob ? 7 : 4.5) * dt; a.x += clamp(tx - a.x, -m, m); a.z += v * a.dir * dt; if (a.hit > 0) a.hit -= dt; if (ln) { const l2 = laneAt(a.z) || ln; a.x += l2; a.tx += l2; }
     }
     for (let i = list.length - 1; i >= 0; i--) { const a = list[i]; if (a.gone || a.z < P0.z - (a.v > 30 && a.dir > 0 ? 130 : 26) || a.z > P0.z + 1150) list.splice(i, 1); }
-    list.sort((p, q) => q.z - p.z);
+    list.sort(far);
   }
   /** The polite shout. Returns how many people actually got out of the way. */
   function shout(P, power) {
@@ -188,5 +188,5 @@ const Actors = (() => {
       if (z > this.curb && !c.route) { const sd = rnd() < .5 ? 1 : -1; if (win) add('dibs', sd * 10.6, z + 20, 1, { f: rnd() * 3 | 0 }); else if (rnd() < .25) add('robot', sd * 10.4, z + 20); else for (let i = 0; i < 3; i++) add('cone', sd * (9.7 + i * .95), z + 20 + i * 4); this.curb = z + rr(330, 520); } // the rubber is always being patched somewhere
       return (COST[k] || 1) * rr(42, 58) / density + (this.left <= 0 ? rr(90, 150) : 0);
     }); } };
-  return { list, add, clear, update, shout, KIND, PAT, WALL, MENU, SAY, COST, wear, Spawn, Actor, pick, rr, rnd: () => rnd() };
+  return { list, far, add, clear, update, shout, KIND, PAT, WALL, MENU, SAY, COST, wear, Spawn, Actor, pick, rr, rnd: () => rnd() };
 })();

@@ -66,9 +66,9 @@ const Game = (() => {
   const WALLS = { E: [[2996, 'strollers', 'STROLLERS', 'SHOUT!'], [2628, 'geese', 'GEESE', 'HOP!'], [2154, 'dibs', 'DIBS CHAIRS', 'HOP!'], [1842, 'club', 'RUN CLUB', 'SHOUT!']],
     W: [[2150, 'branch', 'BRANCHES', 'HOP!'], [2628, 'geese', 'GEESE', 'HOP!'], [2996, 'dibs', 'DIBS CHAIRS', 'HOP!'], [3414, 'club', 'RUN CLUB', 'SHOUT!'], [3560, 'strollers', 'STROLLERS', 'SHOUT!']] };
   // ---- set pieces ------------------------------------------------------------------------
-  function elbow() { // nobody cheers from inside a tree, or from inside the next person
+  function elbow() { // nobody cheers from inside a tree, from inside the next person, or from behind the post of an arch
     const C = G.C, wide = o => { const q = S[o.n] && S[o.n][(o.f || 0) % S[o.n].length][0]; return q ? q.w / q.ppf * (o.k || 1) / 2 : 0; }, held = [];
-    for (const q of G.queue) if (q.kind === 'fan') { let to = 0; for (const d of [0, 3, -3, 6, -6, 9, -9, 12, -12, 15, -15, 18]) { const z = q.z + d, i = Math.floor(z / SL); let ok = !held.some(h => Math.abs(h[0] - q.x) < 2.2 && Math.abs(h[1] - z) < 2.5); for (let s = Math.max(0, i - 2); ok && s <= i + 1; s++) for (const o of C.obj[s] || []) { if (o.y || o.over || o.n === 'street') continue; const r = Signs.has(o.n) ? 3 : wide(o) * (o.tree ? .72 : .9); if (r > (o.tree ? 1.5 : .8) && Math.abs(o.x - q.x) < r + .8 && s * SL - z < 4 && z - s * SL < (r > 4 || o.n === 'map' ? 10 : 5)) { ok = false; break; } } if (ok) { to = d; break; } } q.z += to; held.push([q.x, q.z]); }
+    for (const q of G.queue) if (q.kind === 'fan') { let to = 0; for (const d of [0, 3, -3, 6, -6, 9, -9, 12, -12, 15, -15, 18]) { const z = q.z + d, i = Math.floor(z / SL); let ok = !held.some(h => Math.abs(h[0] - q.x) < 2.2 && Math.abs(h[1] - z) < 2.5); for (let s = Math.max(0, i - 2); ok && s <= i + 1; s++) for (const o of C.obj[s] || []) { if (o.n === 'gantry' || o.n === 'ribbon') { const past = z - s * SL; if (past > -1 && past < 7.5 && Math.abs(Math.abs(q.x) - 14.7) < 1.9) { ok = false; break; } } if (o.y || o.over || o.n === 'street') continue; const r = Signs.has(o.n) ? 3 : wide(o) * (o.tree ? .72 : .9); if (r > (o.tree ? 1.5 : .8) && Math.abs(o.x - q.x) < r + .8 && s * SL - z < 4 && z - s * SL < (r > 4 || o.n === 'map' ? 10 : 5)) { ok = false; break; } } if (ok) { to = d; break; } } q.z += to; held.push([q.x, q.z]); }
   }
   function dress() {
     const C = G.C, at = a => C.segOf(a) * SL, E = G.dir === 'E', ev = (a, fn) => G.evs.push({ z: at(a), fn: () => Spawn.deal(fn, G.day * 31 + a) }), add = (kind, x, z, dir, o) => { G.queue.push({ kind, x, z, dir, o }); };
@@ -322,7 +322,7 @@ const Game = (() => {
   } };
   const order = []; let cast = list;
   function render() {
-    High.sync(G, cast === list);
+    High.sync(G, cast === list); if (cast === list) list.sort(Actors.far); // whatever was put out since the last tick is still at the end of the line, with the nearest, and would be drawn over everything for one frame
     order.length = 0; let placed = false; const z = G.P.z; for (const a of cast) { if (!placed && a.z <= z) { order.push(me); placed = true; } order.push(a); } if (!placed) order.push(me); if (Ghost.d && Ghost.on && G.state === 'race' && cast === list) { let i = order.findIndex(a => a.z <= Ghost.z); if (i < 0) i = order.length; order.splice(i, 0, Ghost); }
     if (G.P.bk) { let i = order.findIndex(a => a.z <= bk.z); if (i < 0) i = order.length; order.splice(i, 0, bk); }
     if (G.C.extras) { const L = G.C.extras(); for (let i = 0, j = 0; i < L.length; i++) { while (j < order.length && order[j].z > L[i].z) j++; order.splice(j, 0, L[i]); } }
