@@ -55,7 +55,7 @@ const Signs = (() => {
   const E0 = () => 9;
 
   // ---- barricades with something to say -------------------------------------------------------------------------
-  const NOTE = { relocate: ['ORNG', ['SKYLINE', 'TEMPORARILY', 'RELOCATED FOR', 'YOUR', 'CONVENIENCE']], returned: ['ORNG', ['SKYLINE', 'RETURNED.', 'THANK YOU', 'FOR YOUR', 'PATIENCE']], wet: ['YELO', ['SLOW', 'ICE']], noscoot: ['GRAY', ['NO SCOOTERS', 'THIS MEANS', 'YOU']], aplaza: ['TEAL', ['DAMEN', 'ARTS PLAZA']], berry: ['GRNP', ['453', 'SERVICEBERRIES,', 'ONE LONG', 'THERMOMETER']] };
+  const NOTE = { relocate: ['ORNG', ['SKYLINE', 'DETOUR']], returned: ['ORNG', ['END', 'DETOUR']], wet: ['YELO', ['SLOW', 'ICE']], noscoot: ['GRAY', ['NO', 'SCOOTERS']], aplaza: ['TEAL', ['DAMEN', 'ARTS PLAZA']], berry: ['GRNP', ['SERVICEBERRY', 'CLIMATE STUDY']] };
   function notice(o, x, y, s, z, c) {
     const [r, tx] = NOTE[o.n], g = r === 'GRAY', q = o.q || (o.q = {}), ms = tx.map(t => mask('ov', t)), cap = tx.length < 3 ? 1.7 : tx.length < 4 ? 1.25 : 1.02, lead = cap * 1.42, wf = Math.max(...ms.map(m => m.w)) / M * cap * COND + 1.2, hf = lead * tx.length + .55, e = Math.min(o.n === 'aplaza' ? s * 1.35 : 99, near(s, z), Math.max(s, ((o.room || 1e4) - 12.8 * s - 2) / wf)) /* any bigger and the corner of a nearer building cuts it off */, sd = o.x < 0 ? -1 : 1, w = Math.max(5, hold(q, 'w', wf * e)), k = w / wf, h = Math.max(4, Math.round(hf * k)), leg = Math.round(2.6 * k);
     const mid = cam0 + sd * Math.max(Math.abs(o.x) * s, 12.8 * s + w / 2) + (x - cam0 - o.x * s), X = hold(q, 'x', mid - w / 2), B = hold(q, 'y', y), Y = B - leg - h, pw = Math.max(1, Math.round(.34 * e));
@@ -65,8 +65,8 @@ const Signs = (() => {
   }
 
   // ---- billboards on the roofs --------------------------------------------------------------------------------
-  const BB = [['DIBS & SONS', 'LAWN CHAIR RENTAL', 'SNOW'], ['TRAIL TO ELSTON', 'COMING SOON. PROBABLY.', 'ORNG'], ["O'HARE - LOOP", '22 MIN (AT 3 AM ONLY)', 'BLUP'], ['THIS SIGN LEASED', 'UNTIL 2084', 'GRNP'], ['JIBARITO', 'CALIFORNIA AVE, SINCE 1996', 'YELO'], ['WEST BUCKTOWN', "(IT'S HUMBOLDT PARK)", 'REDP'],
-    ['TRAIL TO ELSTON', 'TOLD YOU. PROBABLY.', 'ORNG'], ['PARKING SPOT', '$2.4 MILLION, OR DIBS', 'GRNP'], ['RIVERWALK LOFTS', 'CORROSION INCLUDED', 'BLUP'], ['THIS SIGN LEASED', 'UNTIL 2184', 'REDP']];
+  const BB = [['DIBS & SONS', 'LAWN CHAIR RENTAL', 'SNOW'], ['TRAIL TO ELSTON', 'COMING 2027', 'ORNG'], ["O'HARE - LOOP", '22 MIN, AT 3 AM', 'BLUP'], ['THIS SIGN LEASED', 'UNTIL 2084', 'GRNP'], ['JIBARITO', 'CALIFORNIA AVE, SINCE 1996', 'YELO'], ['WEST BUCKTOWN', "(IT'S HUMBOLDT PARK)", 'REDP'],
+    ['TRAIL TO ELSTON', 'NOW OPEN', 'ORNG'], ['PARKING SPOT', '$2.4 MILLION', 'GRNP'], ['RIVERWALK LOFTS', 'NOW LEASING', 'BLUP'], ['THIS SIGN LEASED', 'UNTIL 2184', 'REDP']];
   function board(o, x, y, s, z, c) {
     const [a, b, r] = BB[o.f], q = o.q || (o.q = {}), W0 = o.w || 66, leg = o.leg || 14, w = Math.max(6, hold(q, 'w', W0 * s)), k = w / 66, h = Math.max(3, Math.round(22 * k)), X = hold(q, 'x', x - w / 2), B = hold(q, 'y', y - leg * s), Y = B - h, foot = Math.max(1, Math.round(5.4 * k)), dark = r === 'YELO', ink = c(ix('INK', 0));
     for (const f of [-.3, -.1, .1, .3]) rect(x + f * w, B, Math.max(1, .8 * s), leg * s + 1, c(ix('GRAY', 2)));
@@ -87,7 +87,7 @@ const Signs = (() => {
 
   // ---- station boards on the gantries: amber on black, like the ones downstairs ----------------------------------
   const GATE = [['RIDGEWAY', '3750 W', 'START', 'BLOOMINGDALE TRAIL'], ['SPAULDING', '3300 W', 'CHECKPOINT'], ['CALIFORNIA', '2800 W', 'CHECKPOINT'], ['WESTERN', '2400 W', 'CHECKPOINT'], ['DAMEN', '2000 W', 'CHECKPOINT'], ['ASHLAND', '1600 W', 'START', 'BLOOMINGDALE TRAIL'], ['FINISH', '', ''],
-    ['ASHLAND', '1600 W', 'START', 'THE REST OF THE WAY'], ['ELSTON', '1480 W', 'CHECKPOINT'], ['RACINE', '1200 W', 'CHECKPOINT'], ['HALSTED', '800 W', 'CHECKPOINT'], ['THE DRIVE', '100 W', 'CHECKPOINT']];
+    ['ASHLAND', '1600 W', 'START', 'TO THE LAKE'], ['ELSTON', '1480 W', 'CHECKPOINT'], ['RACINE', '1200 W', 'CHECKPOINT'], ['HALSTED', '800 W', 'CHECKPOINT'], ['THE DRIVE', '100 W', 'CHECKPOINT']];
   function gate(k, x, y, s, c) { // y is the deck under the board
     if (s < .8) return; const [a, b, t, name] = GATE[k], fin = k === 6, bt = y - 17.6 * s + .62 * s, bh = 3.78 * s * (fin ? .66 : 1), ma = mask('ov', a), cap0 = fin ? 1.9 : 2.3, cap = Math.max(1, Math.round(cap0 * s)), sx = cap0 * s / M, dk = c(ix('GRAY', 1)), am = 0xff24b4ff, mb = b ? mask('ov', b) : null, sb = 1.25 * s / M, gap = 1.1 * s, tw = ma.w * sx + (mb ? gap + mb.w * sb : 0), X = x - tw / 2, Y = Math.round(bt + (bh - cap) / 2);
     if (name) { const m = mask('ov', name), n = mask('ov', a + '  ' + b), q = 1.62 * s / M, r = 1.02 * s / M, c1 = Math.max(1, Math.round(1.62 * s)), c2 = Math.max(1, Math.round(1.02 * s)), y1 = Math.round(bt + .42 * s); type(m, x - m.w * q / 2, y1, c1, q, ramp(dk, am)); type(n, x - n.w * r / 2, y1 + c1 + Math.max(1, Math.round(.46 * s)), c2, r, ramp(dk, 0xff2084e0)); }

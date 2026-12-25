@@ -22,6 +22,8 @@ const Gfx = (() => {
   const present = () => ctx.putImageData(img, 0, 0);
   /** Point every drawing call at another buffer, w by h. Called with nothing, it goes back to whatever it was drawing on before. */
   const before = []; function aim(w, h, b) { if (b) { before.push([W, H, fb]); W = w; H = h; fb = b; } else if (before.length) [W, H, fb] = before.pop(); }
+  /** Back to drawing on the screen itself, for when something broke halfway through a picture. */
+  const home = () => { while (before.length) aim(); };
   /** Copy a buffer onto the screen at x, y. */
   function paste(b, w, h, x, y) { for (let j = 0; j < h; j++) { const Y = y + j; if (Y >= 0 && Y < H) { const x0 = Math.max(0, -x), x1 = Math.min(w, W - x); if (x1 > x0) fb.set(b.subarray(j * w + x0, j * w + x1), Y * W + x + x0); } } }
 
@@ -210,6 +212,6 @@ const Gfx = (() => {
   }
   /** The first of these styles that fits in w. The last one is used if none do. */
   const fit = (sts, t, w) => sts.find(q => width(q, t) <= w) || sts[sts.length - 1];
-  return { quake, hasPack, set spy(f) { spy = f; }, han, relang, rise, styles, fit, NF, S, R, RAW, ix, rgb, hex, pack, clamp, lerp, mix3, attach, resize, present, aim, paste, load, loadLate: base => load(base, () => {}, ART.late), loadPack, palette, newPal, over, flat, pick, coin, blit, blitDither, blitSoft, blitHalf, blitSolid, blitRect, wall, rect, px, dim, shadow, add, glow, beam, style, text, width, has: n => !!styles[n], EMIT, litColor,
+  return { quake, hasPack, set spy(f) { spy = f; }, han, relang, rise, styles, fit, NF, S, R, RAW, ix, rgb, hex, pack, clamp, lerp, mix3, attach, resize, present, aim, home, paste, load, loadLate: base => load(base, () => {}, ART.late), loadPack, palette, newPal, over, flat, pick, coin, blit, blitDither, blitSoft, blitHalf, blitSolid, blitRect, wall, rect, px, dim, shadow, add, glow, beam, style, text, width, has: n => !!styles[n], EMIT, litColor,
     get W() { return W; }, get H() { return H; }, get fb() { return fb; } };
 })();

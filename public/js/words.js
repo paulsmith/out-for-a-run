@@ -17,7 +17,7 @@ const Words = (() => {
     const t = tr(s), out = [], cjk = /[\u2e80-\uffff]/.test(t); let l = ''; const bits = cjk ? t.match(/[A-Za-z0-9.+:'’-]+\s?|./gu) || [] : t.split(' ');
     for (const q of bits) { const n = l ? cjk ? l + q : l + ' ' + q : q; made.add(n); if (Gfx.width(st, n) > w && l && !/^[，。！？、：；）”]/.test(q)) { const open = /[“（]$/.test(l) ? l.slice(-1) : ''; /* an opening mark goes with what it opens */ if (open) l = l.slice(0, -1); made.add(l); out.push(l); l = open + q.trimStart(); made.add(l); } else l = n; } if (l) out.push(l); return out;
   }
-  const load = () => rows ? Promise.resolve(rows) : wait || (wait = fetch('assets/words.json').then(r => { if (!r.ok) throw new Error('words ' + r.status); return r.json(); }).then(j => rows = j).catch(e => { wait = null; throw e; }));
+  const load = () => rows ? Promise.resolve(rows) : wait || (wait = fetch('assets/words.json').then(r => { if (!r.ok) throw new Error('words ' + r.status); return r.json(); }).then(j => rows = j).catch(e => { wait = null; Oops.tell('words', e); throw e; }));
   /** Change language. Resolves true once the words, and any letters they need, have arrived. */
   async function set(l) {
     const me = ++job; if (!TAG[l]) l = 'en'; if (l === 'en') { lang = l; T = null; miss.clear(); return true; }

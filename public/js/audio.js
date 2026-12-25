@@ -16,8 +16,8 @@ const Snd = (() => {
   // what the other two routes add, fetched only when somebody goes there
   const MORE = { rail: { fx: {"whistle":[0.0,2.6002,"rail"],"horn2":[2.6302,2.1844,"rail"],"chug":[4.8445,1.9672,"rail"],"rumble":[6.8417,2.0,"rail"],"flash":[8.8717,1.0585,"rail"],"moo":[9.9601,1.2426,"rail"]}, say: ['aboard', 'at_1913', 'at_1941', 'at_1977', 'at_2001', 'at_2015'], song: 'old0' },
     lake: { fx: {"gull":[0.0,1.598,"lake"],"wave":[1.6279,2.5896,"lake"],"cannon":[4.2475,1.8863,"lake"],"drone":[6.1639,2.0,"lake"]}, say: ['used', 'at_elston', 'at_racine', 'at_halsted', 'at_the_zoo', 'at_the_drive', 'at_the_lake'], song: 'new0' } };
-  const get = f => raw[f] || (raw[f] = fetch('audio/' + f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer(); }).catch(e => { delete raw[f]; throw e; }));
-  const decode = (buf, rate) => new Promise((ok, no) => { let c = ctx; if (rate) try { c = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, rate); } catch (e) { c = ctx; } const p = c.decodeAudioData(buf.slice(0), ok, no); if (p && p.catch) p.catch(no); });
+  const get = f => raw[f] || (raw[f] = fetch('audio/' + f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer(); }).catch(e => { delete raw[f]; Oops.tell('sound ' + f, e); throw e; }));
+  const decode = (buf, rate) => new Promise((ok, bad) => { const no = e => { Oops.tell('sound decode', e); bad(e); }; let c = ctx; if (rate) try { c = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, rate); } catch (e) { c = ctx; } const p = c.decodeAudioData(buf.slice(0), ok, no); if (p && p.catch) p.catch(no); });
 
   /** Fetch what the first two minutes need before anybody has touched anything: the title tune first, then the effects and the race track. */
   function init(o) { opt = o; const run = () => Promise.all(['sfx.wav', 'run' + o.track + '.mp3'].map(f => get(f))).catch(() => {}); get('title.mp3').then(run, run); }

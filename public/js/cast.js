@@ -128,34 +128,34 @@ const Cast = (() => {
 
   // ---- what the cards say ---------------------------------------------------------------------------------------------------------------------------------
   const HEY = ['HEY!', RGB('#c84c1c')], HOP = ['HOP', RGB('#2c78b4')], ROUND = ['GO AROUND', RGB('#4c5278')], worth = s => [s, C.yel, 1], city = s => [s, RGB('#1c6a6e')];
-  /** [title, line under it, cards], and a card is [what is in the window, name, line, tag, something extra under the line]. */
+  /** [title, cards], and a card is [what is in the window, name, line, tag, something extra under the line]. */
   const BILL = () => [
-    ['WATCH OUT FOR', 'SHOUT, HOP, OR GO THE LONG WAY AROUND', [
-      ['walkers', 'WALKERS', 'SHOUT EARLY AND MOST OF THEM MAKE ROOM.', HEY], ['phones', 'HEADPHONES', "THEY CAN'T HEAR YOU, AND THEY'RE NOT LOOKING.", ROUND],
-      ['prams', 'STROLLERS', 'WIDE LOADS. RUN INTO ONE AND YOU GO DOWN.', HEY], ['dogs', 'DOGS', 'HOP THE DOG. THE LEASH IS THE REAL TRAP.', HOP],
-      ['bikes', 'CYCLISTS', 'QUICK, AND OFTEN COMING STRAIGHT AT YOU.', ROUND], ['skaters', 'SKATERS', 'THEY SWERVE ALL OVER UNTIL THEY HEAR YOU.', HEY]]],
-    ['HOP OVER THESE', 'SHOUTING WILL NOT HELP', [
-      ['geese', 'GEESE', 'THEY WERE HERE FIRST, AND THEY WILL SAY SO.'], ['chairs', 'DIBS CHAIRS', "SOMEBODY SHOVELED THAT SPOT. DON'T MOVE THE CHAIR."],
-      ['cones', 'CONES', 'THE BLUE RUBBER IS ALWAYS BEING FIXED SOMEWHERE.'], ['limbs', 'BRANCHES', 'LEFT BY THE LAST STORM. WIDER THAN THEY LOOK.'],
-      ['darters', 'SQUIRRELS', 'THEY NEVER LOOK BOTH WAYS. NEITHER DO THE RABBITS.'], ['robots', 'ROBOTS', "SOMEBODY'S LUNCH, WAITING FOR A GAP."],
-      ['ice', 'ICE', 'NO GRIP AT ALL. HOP IT, OR LINE UP EARLY.']]],
-    ['GRAB THESE', 'RUN RIGHT THROUGH THEM', [
-      ['tokens', 'TOKENS', 'THE L QUIT TAKING THEM IN 1999. YOUR RING STILL DOES.', worth('+' + PAY.token)], ['water', 'WATER', 'TAKE A SIP. THE CLOCK CAN WAIT.', worth('+3 SEC')],
-      ['stars', 'STARS', 'FOUR ON EVERY RUN, LIKE THE FLAG. ALL FOUR ADD TIME.', worth('+' + fmt(PAY.star))], ['pizza', 'TAVERN CUT', 'THIN PIZZA, CUT IN SQUARES. DIBS ON THE CORNERS.', worth('+' + fmt(PAY.pizza))],
-      ['paleta', 'PALETAS', 'LISTEN FOR THE BELLS. THEY FILL A BIG PIECE OF THE RING.', worth('+' + fmt(PAY.paleta))], ['giard', 'HOT GIARDINIERA', "A RUNNER'S HIGH ON THE SPOT. IT GOES ON EVERYTHING.", ['HIGH!', RGB('#d83c8c')]],
-      ['slice', 'TRIANGLE SLICE', 'FROM OUT OF TOWN. LEAVE IT WHERE IT IS.', ['-606', RGB('#c01c30')]]]],
-    ['GOOD TO KNOW', 'FREE ADVICE FROM A REGULAR', [
-      ['rubber', 'BLUE RUBBER', 'FAST FOR FOUR SECONDS AT A TIME. BIKES SINK IN.'], ['drafting', 'DRAFTING', 'TUCK IN BEHIND SOMEBODY QUICK AND LET THEM DO THE WORK.'],
-      ['close', 'CLOSE CALLS', 'THE CLOSER YOU PASS, THE LONGER THE CHAIN. UP TO X9.'], ['high', "RUNNER'S HIGH", 'FILL THE RING AND SET IT OFF. PEOPLE BOUNCE RIGHT OFF YOU.'],
-      ['signs', 'ORANGE SIGNS', 'NO WAY AROUND. SHOUT OR HOP, WHICHEVER IT SAYS.'], ['gates', 'CHECKPOINTS', 'A NEW SEASON AND MORE TIME, IF YOU GET THERE.']]],
-    ["WHO'S RUNNING", 'NAMED FOR STREETS THE TRAIL CROSSES', [
-      [star(0, 'dawn', 22), 'PAULINA', 'RUNS IN ANY WEATHER, AND WILL TELL YOU ABOUT IT.', city('1700 W')], [star(1, 'fall', 23), 'FRANCISCO', 'TRAINING FOR OCTOBER SINCE LAST OCTOBER.', city('2900 W')],
-      [star(3, 'summer', 24), 'HONORE', 'SAYS GOOD MORNING TO EVERYBODY. EVERYBODY.', city('1832 W')],
-      save.wheels ? [star(2, 'night', 25), 'OAKLEY', 'ON A DIVVY, AND LATE. FASTER, BUT TURNS WIDER.', city('2300 W')] : [star(2, 'night', 25), '? ? ?', 'SOMEBODY FASTER. FINISH A RUN TO FIND OUT WHO.']]],
-    ['WHERE TO RUN', Game.lake() && save.routes.R ? 'PICK ONE. PICK ALL OF THEM.' : 'SOME OF THESE YOU HAVE TO EARN', [
-      [VIEW.E, 'RUN EAST', 'RIDGEWAY TO ASHLAND, TOWARD THE SKYLINE. START HERE.'], [VIEW.W, 'RUN WEST', 'ASHLAND TO RIDGEWAY, INTO THE WIND AND THE SUNSET.', ['HARDER', RGB('#c84c1c')]],
-      Game.lake() ? [VIEW.L, 'TO THE LAKE', 'OVER THE RIVER, PAST THE ZOO AND OFF THE END OF THE PIER.', city('SOON')] : [VIEW.L, 'TO THE LAKE', 'OVER THE RIVER TO THE BEACH. FINISH EAST AND WEST TO OPEN IT.', null, ticks],
-      save.routes.R ? [VIEW.R, 'THE OLD LINE', '1873 TO 2015, BACK WHEN ALL OF THIS WAS A RAILROAD.', city('1873')] : [VIEW.R, '? ? ?', 'SOMETHING RAN HERE LONG BEFORE THE TRAIL. ASK A LOCAL.']]],
+    ['WATCH OUT FOR', [
+      ['walkers', 'WALKERS', 'SHOUT EARLY AND MOST OF THEM MAKE ROOM.', HEY], ['phones', 'HEADPHONES', "THEY CAN'T HEAR YOU.", ROUND],
+      ['prams', 'STROLLERS', 'WIDE. RUN INTO ONE AND YOU GO DOWN.', HEY], ['dogs', 'DOGS', 'HOP THE DOG, AND THE LEASH TOO.', HOP],
+      ['bikes', 'CYCLISTS', 'FAST, AND SOME COME STRAIGHT AT YOU.', ROUND], ['skaters', 'SKATERS', 'THEY SWERVE ALL OVER UNTIL THEY HEAR YOU.', HEY]]],
+    ['HOP OVER THESE', [
+      ['geese', 'GEESE', 'THEY WERE HERE FIRST.'], ['chairs', 'DIBS CHAIRS', "SOMEBODY SHOVELED THAT SPOT. DON'T MOVE THE CHAIR."],
+      ['cones', 'CONES', 'SOMEBODY IS FIXING THE BLUE RUBBER.'], ['limbs', 'BRANCHES', 'LEFT BY THE LAST STORM.'],
+      ['darters', 'SQUIRRELS', 'THEY NEVER LOOK BOTH WAYS.'], ['robots', 'ROBOTS', "SOMEBODY'S LUNCH, ON ITS WAY."],
+      ['ice', 'ICE', 'NO GRIP. HOP IT IF YOU CAN.']]],
+    ['GRAB THESE', [
+      ['tokens', 'TOKENS', 'THE L STOPPED TAKING THEM IN 1999. THEY FILL YOUR RING.', worth('+' + PAY.token)], ['water', 'WATER', 'MORE TIME ON THE CLOCK.', worth('+3 SEC')],
+      ['stars', 'STARS', 'FOUR ON EVERY RUN, LIKE THE FLAG.', worth('+' + fmt(PAY.star))], ['pizza', 'TAVERN CUT', 'THIN PIZZA, CUT IN SQUARES.', worth('+' + fmt(PAY.pizza))],
+      ['paleta', 'PALETAS', 'LISTEN FOR THE BELLS. THEY FILL YOUR RING FAST.', worth('+' + fmt(PAY.paleta))], ['giard', 'HOT GIARDINIERA', "AN INSTANT RUNNER'S HIGH.", ['HIGH!', RGB('#d83c8c')]],
+      ['slice', 'TRIANGLE SLICE', 'FROM OUT OF TOWN. LEAVE IT.', ['-606', RGB('#c01c30')]]]],
+    ['GOOD TO KNOW', [
+      ['rubber', 'BLUE RUBBER', 'FASTER, FOUR SECONDS AT A TIME. IT SLOWS BIKES.'], ['drafting', 'DRAFTING', 'RUN CLOSE BEHIND SOMEBODY TO GO FASTER.'],
+      ['close', 'CLOSE CALLS', 'PASS CLOSE TO BUILD A CHAIN, UP TO X9.'], ['high', "RUNNER'S HIGH", 'FILL THE RING, THEN PRESS IT. NOTHING CAN STOP YOU.'],
+      ['signs', 'ORANGE SIGNS', 'NO WAY AROUND. SHOUT OR HOP, WHICHEVER IT SAYS.'], ['gates', 'CHECKPOINTS', 'EACH GATE BRINGS MORE TIME AND A NEW SEASON.']]],
+    ["WHO'S RUNNING", [
+      [star(0, 'dawn', 22), 'PAULINA', 'RUNS IN ANY WEATHER.', city('1700 W')], [star(1, 'fall', 23), 'FRANCISCO', 'TRAINING FOR THE MARATHON.', city('2900 W')],
+      [star(3, 'summer', 24), 'HONORE', 'SAYS GOOD MORNING TO EVERYBODY.', city('1832 W')],
+      save.wheels ? [star(2, 'night', 25), 'OAKLEY', 'ON A DIVVY. FASTER, BUT TURNS WIDER.', city('2300 W')] : [star(2, 'night', 25), '? ? ?', 'FINISH A RUN TO FIND OUT WHO.']]],
+    ['WHERE TO RUN', [
+      [VIEW.E, 'RUN EAST', 'RIDGEWAY TO ASHLAND, TOWARD THE SKYLINE.'], [VIEW.W, 'RUN WEST', 'ASHLAND TO RIDGEWAY, INTO THE SUNSET.', ['HARDER', RGB('#c84c1c')]],
+      Game.lake() ? [VIEW.L, 'TO THE LAKE', 'OVER THE RIVER, PAST THE ZOO.', city('SOON')] : [VIEW.L, 'TO THE LAKE', 'FINISH EAST AND WEST TO OPEN IT.', null, ticks],
+      save.routes.R ? [VIEW.R, 'THE OLD LINE', 'FROM THE FIRST TRAIN IN 1873 TO THE TRAIL IN 2015.', city('1873')] : [VIEW.R, '? ? ?', 'SOMETHING ELSE RAN HERE BEFORE THE TRAIL.']]],
   ];
   /** Two boxes to check: been east, been west. */
   function ticks(x, y) { for (const [d, n] of [['E', 'EAST'], ['W', 'WEST']]) { const on = save.done[d]; rect(x, y, 9, 9, on ? C.lime : C.gray); rect(x + 1, y + 1, 7, 7, C.deep); if (on) for (let i = 0; i < 7; i++) { const a = x + 1 + i, b = y + (i < 2 ? 3 + i : 7 - i); rect(a, b, 1, 2, C.lime); } x += 12 + text(on ? 'sp' : 'sg', n, x + 12, y + 2) + 7; } }
@@ -164,9 +164,9 @@ const Cast = (() => {
   let made = null, key = '';
   /** Every sheet there is for a screen this size: long lists are split wherever the glass runs out. cy: the row the words TAP TO RUN are on, mid: where they are centered. */
   function sheets(W, H, port, cy, mid) {
-    const k = [W, H, port, Words.lang, save.wheels > 0, save.done.E, save.done.W, !!save.routes.R].join(); if (k === key) return made; key = k; const top = port ? (H > 440 ? 40 : 35) : 25, low = Words.tight ? 40 : 36, end = cy - (port ? 12 : 8), left = port || Math.abs(mid - W / 2) < 2 ? end : H - 32; // sideways, the left half can run on down beside the words
+    const k = [W, H, port, Words.lang, save.wheels > 0, save.done.E, save.done.W, !!save.routes.R].join(); if (k === key) return made; key = k; const top = port ? 28 : 25, low = Words.tight ? 40 : 36, end = cy - (port ? 12 : 8), left = port || Math.abs(mid - W / 2) < 2 ? end : H - 32; // sideways, the left half can run on down beside the words
     const a = Math.floor((left - top) / low), b = port ? 0 : Math.floor((end - top) / low), cap = Math.max(1, a + b); made = [];
-    BILL().forEach(([title, sub, list], group) => { const parts = Math.ceil(list.length / cap); for (let i = 0, at = 0; i < parts; i++) { const n = Math.ceil((list.length - at) / (parts - i)), cards = list.slice(at, at + n); at += n; const L = port ? n : Math.max(Math.ceil(n / 2), n - b), R = n - L, rh = Math.min(n > 4 ? 60 : port ? 84 : 66, Math.floor((left - top) / L), R ? Math.floor((end - top) / R) : 99); made.push({ title, sub, cards, group, L, rh, top, end, no: made.length, len: LEAD + n * STEP + HOLD }); } });
+    BILL().forEach(([title, list], group) => { const parts = Math.ceil(list.length / cap); for (let i = 0, at = 0; i < parts; i++) { const n = Math.ceil((list.length - at) / (parts - i)), cards = list.slice(at, at + n); at += n; const L = port ? n : Math.max(Math.ceil(n / 2), n - b), R = n - L, rh = Math.min(n > 4 ? 60 : port ? 84 : 66, Math.floor((left - top) / L), R ? Math.floor((end - top) / R) : 99); made.push({ title, cards, group, L, rh, top, end, no: made.length, len: LEAD + n * STEP + HOLD }); } });
     return made;
   }
   const cut = new Map();
@@ -191,7 +191,7 @@ const Cast = (() => {
   /** Draw one sheet, T seconds into it. at: which one this is, out of how many. quick: somebody turned to it by hand, so no waiting for the cards. */
   function draw(q, T, W, H, port, still, at, quick) {
     calm = still; const { top, L, rh, cards, len } = q, m = port ? 7 : 8, gap = port && H > 440 ? 4 : 3, cw = port ? W - 2 * m : Math.floor((W - 3 * m) / 2), out = still ? 0 : clamp((T - len + .2) / .2, 0, 1), dx = -Math.round(out * out * (W + 10));
-    if (port) { const f = Gfx.fit(['h', 'ty', 'sy'], q.title, W - 12); text(f, q.title, W / 2, top - 32 + (f === 'h' ? 0 : 3), .5); text(Gfx.fit(['s', 'm'], q.sub, W - 8), q.sub, W / 2 + 1, top - 12, .5); } else { text('h', q.title, m, 5); const x = m + width('h', q.title) + 10; text(Gfx.fit(['s', 'm'], q.sub, W - x - m - made.length * 6), q.sub, x, 11); }
+    if (port) { const f = Gfx.fit(['h', 'ty', 'sy'], q.title, W - 12); text(f, q.title, W / 2, top - 21 + (f === 'h' ? 0 : 3), .5); } else text('h', q.title, m, 5);
     made.forEach((_, i) => { const x = Math.round(port ? W / 2 - made.length * 3 + i * 6 + 1 : W - m - (made.length - i) * 6 + 2), y = port ? q.end + 3 : 12; rect(x - 1, y - 1, 5, 5, C.ink); rect(x, y, 3, 3, i === at ? C.yel : C.gray); }); // which page this is
     const room = (q.end - top - rh * L) * (port ? .5 : 0) | 0, ft = tags(cards, clamp(rh - gap - 2, 38, 62), cw); cards.forEach((c, i) => { const age = quick ? T - i * .05 : T - LEAD - i * STEP; if (age < 0) return; const right = !port && i >= L, x = right ? 2 * m + cw : m, y = top + Math.max(0, room) + (right ? i - L : i) * rh; card(c, x + dx, y, cw, rh - gap, age, ft, quick); });
   }

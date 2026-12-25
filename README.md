@@ -7,7 +7,8 @@ https://bloomingdaletrail.run
 Everything in `public/` is a plain static site: no build step, no dependencies, no outside requests. Scores and settings stay in the player's browser.
 
 - Run it here: `python3 -m http.server -d public 8000`
-- Put it online: push to `main`. Cloudflare is connected to this repository and serves `public/` as described in `wrangler.jsonc`.
+- Put it online: `npx wrangler deploy`, or start a build of the Worker in Cloudflare. It serves `public/` as described in `wrangler.jsonc`.
+- Error reports: `public/js/oops.js` sends them to `/oops`, and `src/worker.js` passes them on to Sentry. Open the site with `?oops=test` on the end to send one on purpose. They never say who was playing.
 - Change the address: the Domains tab of the Worker in Cloudflare (or `routes` in `wrangler.jsonc`), plus the `canonical` and `og:` lines at the top of `public/index.html`.
 
 Fonts, voices and the fine print are in `public/credits.txt`.

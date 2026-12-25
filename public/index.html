@@ -37,10 +37,15 @@
 <div id="load"><span id="msg">Lacing up</span><div><i id="bar"></i></div></div>
 <p class="sr">Steer with the left and right arrow keys, hop with Space, call out "On your left!" with X, start a Runner's High with C, ease off with Down, and pause with Escape. On a phone, drag to steer, flick up to hop, and tap to call out.</p>
 <script>
-// A script of ours that never arrives should say so, not leave a blank page. Only ours: a visitor's ad blocker stops scripts that a host adds, and the game never needed those.
+// Whatever goes wrong is noted here, from the first file on. On the public site js/oops.js passes it along. Anywhere else it is only a short list that nobody reads.
+var Oops = { list: [], up: 0, tell: function (what, e) { if (Oops.list.length < 30) Oops.list.push([what, e]); } };
+addEventListener('unhandledrejection', function (e) { Oops.tell('promise', e.reason); });
 addEventListener('error', function (e) {
-  var s = e.target, m = document.getElementById('msg'), ours = function (d) { return s.src.indexOf(new URL(d, document.baseURI).href) === 0; };
-  if (!m || !s || s.tagName !== 'SCRIPT' || !s.src || !(ours('js/') || ours('assets/'))) return;
+  var s = e.target, m = document.getElementById('msg'), u, ours; if (!s || s === window) { Oops.tell('uncaught', e.error || e.message); return; }
+  u = s.src || s.href; if (!u) return; ours = u.indexOf(new URL('.', document.baseURI).href) === 0 && u.indexOf('/cdn-cgi/') < 0; Oops.tell(ours ? 'lost' : 'blocked', u);
+  // The game's own scripts come in order, and none of them is async. If one of those never arrives there is no game, so say so and let a tap try again.
+  // Nobody else's scripts count: a visitor's ad blocker stops things that a host or an extension adds, and the game never needed those.
+  if (!m || !ours || s.tagName !== 'SCRIPT' || s.async) return;
   m.textContent = 'Lost a shoelace on the way in. Tap to try again.';
   addEventListener('pointerdown', function () { if (document.getElementById('load')) location.reload(); }); // and never once the game is up
 }, true);
@@ -67,5 +72,6 @@ addEventListener('error', function (e) {
 <script src="js/cast.js"></script>
 <script src="js/screens.js"></script>
 <script src="js/main.js"></script>
+<script src="js/oops.js" async></script>
 </body>
 </html>
