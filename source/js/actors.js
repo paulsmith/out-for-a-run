@@ -69,10 +69,12 @@ const Actors = (() => {
   /** Which outfits this kind can wear: all of them, or only those with the right skin or hair. */
   const wear = K => K.wear || (K.wear = World.cosPal.map((_, i) => i).filter(i => { const c = World.COSTUMES[i]; return (!K.skin || K.skin.includes(c[0])) && (!K.hair || K.hair === c[1]) && !(K.hat && K.hat.includes(c[5])) && !(K.scarf && c[5] === c[2]); }));
 
+  /** Where a token of a row lies: on the line it was laid along, or beside it, by turns, for as long as that is being tried. */
+  const inRow = a => { const w = Feel.now.side; return w ? clamp(a.x0, w - 11, 11 - w) + a.alt * w : a.x0; };
   class Actor {
     constructor(kind, x, z, dir, o) {
       const K = KIND[kind]; this.kind = kind; this.K = K; this.x = x; this.z = z; this.dir = dir; this.v = K.v * rr(.9, 1.1); this.tx = x; this.ph = rnd() * 8; { const w = K.old ? World.OLD : wear(K), i = rnd() * w.length | 0; this.pal = K.old ? i : w[i]; } this.h = 0; this.vh = 0; this.x0 = x; this.passed = false; this.hit = 0; this.say = null; this.sayT = 0; this.heard = false; this.t = rnd() * 9; this.f = 0; this.y = 0; this.gone = false; this.leash = null; this.sx = -999; this.sy = 0; this.ss = 0;
-      this.set = K.set ? S[K.s + (o && o.f || 0)] : K.front ? S[K.s + (K.vs ? '' + (o && o.v || 0) : '') + '_f'] : K.still && !S[K.s + '_r'] ? S[K.s] : K.side ? S[K.s + '_s'] || S[K.s] : S[K.s + (dir > 0 ? '_r' : '_f')] || S[K.s + '_f'] || S[K.s]; Object.assign(this, o);
+      this.set = K.set ? S[K.s + (o && o.f || 0)] : K.front ? S[K.s + (K.vs ? '' + (o && o.v || 0) : '') + '_f'] : K.still && !S[K.s + '_r'] ? S[K.s] : K.side ? S[K.s + '_s'] || S[K.s] : S[K.s + (dir > 0 ? '_r' : '_f')] || S[K.s + '_f'] || S[K.s]; Object.assign(this, o); if (this.alt) this.x = this.tx = inRow(this);
     }
     talk(t, d = 1.1) { this.say = t; this.sayT = d; }
     draw(x, y, s, lo) {
@@ -101,7 +103,7 @@ const Actors = (() => {
       const a = list[i], K = a.K, ln = a.lane ? laneAt(a.z) : 0; if (a.lane && !ln) a.lane = 0; if (ln) { a.x -= ln; a.tx -= ln; } const P = ln ? { x: P0.x - ln, z: P0.z, v: P0.v, vx: P0.vx } : P0; // on the other path, left and right are measured from the middle of that one
  a.t += dt; a.ph += dt * K.fps * (a.spot || (K.v && !K.dog ? clamp(a.v / K.v, .3, 1.6) : 1)); if (a.sayT > 0) a.sayT -= dt;
       if (a.vh || a.h > 0) { a.h += a.vh * dt; a.vh -= 40 * dt; if (a.h <= 0) { a.h = 0; a.vh = 0; } }
-      if (K.item) { a.y = a.lift || 0; continue; }
+      if (K.item) { a.y = a.lift || 0; if (a.alt && !a.fly) { const to = inRow(a); if (a.x !== to) { a.x = Math.abs(to - a.x) < .02 ? to : a.x + (to - a.x) * Math.min(1, dt * 9); a.tx = a.x; } } continue; }
       if (K.cross) { if (a.wake || Math.abs(a.z - P.z) < 130 + P.v * .9) { a.wake = 1; a.x += a.dir * K.cross * dt; } if (Math.abs(a.x) > (K.far || 24)) a.gone = true; continue; }
       if (a.owner) { // dogs orbit their people
         const o = a.owner, L = 5.5; a.tx = clamp(o.x + a.side * (3.2 + 2.4 * Math.sin(a.t * .8)), -11.2, 11.2); a.z = o.z + o.dir * (2.2 + 2.2 * Math.sin(a.t * .55)); a.x += clamp(a.tx - a.x, -L * dt, L * dt); if (a.hit > 0) a.hit -= dt; continue;
