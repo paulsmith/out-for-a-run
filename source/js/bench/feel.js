@@ -12,14 +12,14 @@
     hit(z0, z1, put) { const W = [['ww', 'jb', 'wl', 'jh'], ['wa', 'wo', 'jf', 'wt'], ['share', 'share', 'share', 'share']]; for (let z = z0 + 170, k = 0; z < z1; z += 170, k++) W[k % 3].forEach((n, i) => put(n, -7.5 + i * 5, z + i * 4, { v: k % 3 > 1 ? 9 : 4 })); },
   };
   const secs = v => v >= 1000 ? (v / 1000).toFixed(2).replace(/0$/, '') + ' s' : v + ' ms', feet = v => v + ' ft', plain = v => String(v);
-  // id, name, what it does, what to do when you try it, and its sliders: [number, label, how to say it, what it is without it]
+  // id, name, what it does, what to do when you try it, and its sliders: [number, label, how to say it, and for what is not in the game, what it is there]
   const PAGE = [
-    ['pull', 'Tokens fly to you', 'The rows stay where they always were. Run close and they fly in.', 'The usual trail, with the usual rows.', [['pullFeet', 'Reach', feet, '1.9 ft']]],
+    ['pull', 'Tokens fly to you', 'Run close and they fly in.', 'The usual trail.', [['pullFeet', 'Reach', feet]]],
     ['side', 'Tokens side to side', 'Each row zigzags instead of running in a line.', 'The usual trail, with the rows spread out.', [['sideFeet', 'How far to each side', feet, '0 ft']]],
-    ['spring', 'Spring up after a fall', "Press Hop while you're down.", 'Run into the chairs, then press Hop.', [['downMs', 'Back on your feet after', secs, '2.15 s']]],
-    ['hop', 'A more forgiving hop', 'Pressing just before you land counts, and a second hop is as high as the first.', 'Chairs come in pairs. Press Hop again as you land.', [['earlyHopMs', 'How early you can press', secs, '0 ms'], ['fullHops', 'Full hops in a row', plain, '1']]],
-    ['turn', 'Snappier turns', 'You change direction sooner. On a keyboard, the newer arrow wins.', 'Weave through the gaps.', [['turnTimes', 'How much quicker', v => v + '\u00d7', '1\u00d7']]],
-    ['hit', 'Weight on a hit', 'The picture holds for an instant, and whoever you hit lights up.', 'Bump into the walkers, then into the bikes.', [['stopMs', 'Hold after a fall', secs, '0 ms']]],
+    ['spring', 'Spring up after a fall', "Press Hop while you're down.", 'Run into the chairs, then press Hop.', [['downMs', 'Back on your feet after', secs]]],
+    ['hop', 'A more forgiving hop', 'Pressing just before you land counts, and a second hop is as high as the first.', 'Chairs come in pairs. Press Hop again as you land.', [['earlyHopMs', 'How early you can press', secs], ['fullHops', 'Full hops in a row', plain]]],
+    ['turn', 'Snappier turns', 'You change direction sooner. On a keyboard, the newer arrow wins.', 'Weave through the gaps.', [['turnTimes', 'How much quicker', v => v + '\u00d7']]],
+    ['hit', 'Weight on a hit', 'The picture holds for an instant, and whoever you hit lights up.', 'Bump into the walkers, then into the bikes.', [['stopMs', 'Hold after a fall', secs]]],
   ];
   Bench.page('feel', { open(el) {
     Feel.solo(null); if (!Feel.all) Feel.flip(); // what the switches show is what you get

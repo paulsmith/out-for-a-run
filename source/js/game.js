@@ -60,7 +60,7 @@ const Game = (() => {
     P.Y = World.deckY(P.z); if (C.begin) C.begin(G); World.setLight(G.stage, 1, true); Spawn.z = P.z + (o.demo ? 200 : o.at || cn ? 330 : 960); dress(o.at); G.evs = G.evs.filter(e => e.z > P.z - 8); G.cam.stage = G.stage; G.cam.y = P.Y + G.cam.h; camera(0);
     Ends.stop(); if (!o.demo) Ends.prime(C); World.takeGhost(); Ghost.load(); if (!o.demo) Reel.reset(o.cont !== null && o.cont !== undefined); reel.stage = reel.runner = -1; for (let i = 0; i < 40; i++) World.step(1 / 20);
   }
-  const START = { E: 60, W: 57 }, EXT = { E: [48, 37, 38, 38], W: [43, 39, 50, 39] }; // seconds. The first two runs get five more to find their feet
+  const START = { E: 60, W: 56 }, EXT = { E: [47, 36, 36, 37], W: [42, 37, 49, 38] }; // seconds. The first two runs get five more to find their feet
 
   // one wall per stage from the second on: [address, who, what to announce, how to get through]
   const WALLS = { E: [[2996, 'strollers', 'STROLLERS', 'SHOUT!'], [2628, 'geese', 'GEESE', 'HOP!'], [2154, 'dibs', 'DIBS CHAIRS', 'HOP!'], [1842, 'club', 'RUN CLUB', 'SHOUT!']],

@@ -10,7 +10,7 @@ const Feel = (() => {
     hop: { earlyHopMs: [120, 0, 250, 10], fullHops: [2, 1, 6, 1] },     // pressed this long before you land, a hop still counts. This many in a row are full height; without it, one
     turn: { turnTimes: [2, 1, 4, .25] },                                // how many times quicker you change direction
     hit: { stopMs: [130, 0, 300, 10] },                                 // how long the picture holds when you fall. For a bump it is two fifths of this
-  }, IN = { hop: 1, turn: 1, hit: 1 };
+  }, IN = { pull: 1, spring: 1, hop: 1, turn: 1, hit: 1 }, SET = Object.keys(IN).sort().join();
   const on = {}, num = {}, KEY = 'out606.feel'; let all = true, live = false, one = null, oneOn = true; // one: practicing just this. The others are then as everybody has them
   const fresh = () => { for (const id in LIST) { on[id] = IN[id] || 0; for (const k in LIST[id]) num[k] = LIST[id][k][0]; } };
   const now = {}; // what the game reads, in feet and seconds
@@ -18,11 +18,11 @@ const Feel = (() => {
     const mine = id => live && (one ? one === id : all), g = id => one === id ? oneOn : !!(mine(id) ? on[id] : IN[id]), n = (id, k) => mine(id) ? num[k] : LIST[id][k][0];
     now.pull = g('pull') ? n('pull', 'pullFeet') : 0; now.side = g('side') ? n('side', 'sideFeet') : 0; now.down = g('spring') ? n('spring', 'downMs') / 1000 : 0; now.early = g('hop') ? n('hop', 'earlyHopMs') / 1000 : 0; now.full = g('hop') ? n('hop', 'fullHops') : 1; now.turn = g('turn') ? n('turn', 'turnTimes') : 1; now.stop = g('hit') ? n('hit', 'stopMs') / 1000 : 0;
   }
-  const keep = () => { apply(); try { localStorage.setItem(KEY, JSON.stringify({ v: 2, all, on, num })); } catch (e) { /* then only until the page is closed */ } };
+  const keep = () => { apply(); try { localStorage.setItem(KEY, JSON.stringify({ in: SET, all, on, num })); } catch (e) { /* then only until the page is closed */ } };
   /** For a device that has been backstage: bring out what it picked last time. */
   function wake() {
-    if (live) return; live = true; try { const s = JSON.parse(localStorage.getItem(KEY) || 'null') || {}, old = s.v !== 2; // before 2, none of it was in the game, and the spring had not been turned down yet
-      all = old || s.all !== false; for (const id in LIST) { if (s.on && id in s.on && !(old && (IN[id] || id === 'spring'))) on[id] = s.on[id] ? 1 : 0; for (const k in LIST[id]) { const v = s.num && s.num[k], [, lo, hi] = LIST[id][k]; if (Number.isFinite(v)) num[k] = Math.max(lo, Math.min(hi, v)); } } } catch (e) { /* nothing kept yet, or storage is blocked */ } apply();
+    if (live) return; live = true; try { const s = JSON.parse(localStorage.getItem(KEY) || 'null') || {}, same = s.in === SET; // something went into the game since, or came out: then the switches start again from how everybody has it. The numbers are kept
+      all = !same || s.all !== false; for (const id in LIST) { if (same && s.on && id in s.on) on[id] = s.on[id] ? 1 : 0; for (const k in LIST[id]) { const v = s.num && s.num[k], [, lo, hi] = LIST[id][k]; if (Number.isFinite(v)) num[k] = Math.max(lo, Math.min(hi, v)); } } } catch (e) { /* nothing kept yet, or storage is blocked */ } apply();
   }
   fresh(); apply();
   return { LIST, IN, on, num, now, wake, get live() { return live; }, get all() { return one ? oneOn : all; },
