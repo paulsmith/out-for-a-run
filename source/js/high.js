@@ -5,12 +5,12 @@
 const High = (() => {
   const { S, ix, clamp, lerp, hex, pack, mix3 } = Gfx, LEN = 7.5, BPS = 160 / 60, SL = 6.6;
   const now = { k: 0, t: 0, beat: 0, up: 0, hit: 0, last: false, blink: false, calm: false }; // k: how far in, 0 to 1. up: how high anything is hopping, 0 to 1. hit: 1 on the beat and gone before the next
-  let gone = -9;
+  let gone = -9, lit = -9;
   /** Set the clocks from the game's own. A recorded High works the same way, only slower. */
   function sync(G, live) {
     const hi = G.high > 0, n = now; if (hi && live) gone = G.T; n.calm = !!G.calm;
     if (hi) { n.t = Math.max(0, LEN - G.high); n.k = clamp(n.t / .14, 0, 1); } else { const d = G.T - gone; n.k = live && d >= 0 && d < .4 ? 1 - d / .4 : 0; if (live && n.k) n.t = LEN + d; }
-    if (!n.k) return; n.beat = n.t * BPS; const f = n.beat % 1; n.up = n.calm ? 0 : 4 * f * (1 - f) * n.k; n.hit = n.calm ? .3 : Math.exp(-f * 4.5) * n.k; n.last = hi && G.high < 1.5; n.blink = n.last && !n.calm && (n.t * BPS * 2 | 0) & 1 ? true : false;
+    if (hi && live && n.t < .05 && Math.abs(G.T - lit) > 1.2) lit = G.T - n.t; n.fresh = !live || Math.abs(G.T - lit - n.t) < .1; /* one that is topped up in its first second does not go off twice */ if (!n.k) return; n.beat = n.t * BPS; const f = n.beat % 1; n.up = n.calm ? 0 : 4 * f * (1 - f) * n.k; n.hit = n.calm ? .3 : Math.exp(-f * 4.5) * n.k; n.last = hi && G.high < 1.5; n.blink = n.last && !n.calm && (n.t * BPS | 0) & 1 ? true : false; // off for a whole beat, on for a whole beat: twice as fast is more than eyes should be asked to take
   }
   /** How high the thing with this number is off the ground right now, 0 to 1. Half of them go up while the other half come down. */
   const hop = id => { if (!now.k || now.calm) return 0; const f = (now.beat + (id & 1 ? .5 : 0)) % 1; return 4 * f * (1 - f) * now.k; };
@@ -48,9 +48,9 @@ const High = (() => {
     if (now.blink || now.k < 1 && BAY[(y & 3) * 4] >= now.k * 16) return; const c = NEON[((z * .075 - now.t * (now.calm ? 0 : 1.5)) % 6 + 6) % 6 | 0], edge = (z * .075 * 4 | 0) & 3, w = Math.max(1, Math.round(.3 * s)); void edge;
     for (const sd of [-1, 1]) { const a = cx + sd * 9 * s, b = cx + sd * 12 * s, x0 = Math.max(0, Math.round(Math.min(a, b))), x1 = Math.min(W, Math.round(Math.max(a, b))); for (let x = x0; x < x1; x++) { const d = y * W + x; fb[d] = half(half(fb[d], c), c); } for (const e of [a, b]) for (let i = 0; i < w; i++) { const x = Math.round(e) - (e === (sd > 0 ? b : a) ? 0 : 0) + i; if (x >= x0 - 1 && x < x1 + 1 && x >= 0 && x < W) fb[y * W + x] = 0xffffffff; } }
   }
-  /** On every beat a ring of light leaves your feet and runs ahead up the path. d: feet in front of the runner. */
+  /** On every other beat a ring of light leaves your feet and runs ahead up the path. On every one, on top of whatever else is going on, big parts of the picture would flash more than three times a second, and that can hurt people. d: feet in front of the runner. */
   function wave(fb, W, y, x0, x1, d, s) {
-    if (now.calm || now.last && now.blink) return; const f = now.beat % 1, r = 10 + f * 230, w = 7 + f * 16, q = Math.abs(d - r); if (q > w) return; const k = (1 - q / w) * (1 - f * .75) * now.k * 74 | 0; void s; if (k < 4) return; x0 = Math.max(0, Math.round(x0)); x1 = Math.min(W, Math.round(x1)); for (let i = y * W + x0, e = y * W + x1; i < e; i++) Gfx.add(i, k, k * .8 | 0, k * .35 | 0);
+    if (now.calm || now.last || now.beat < 2 || !(now.beat & 1)) return; const f = now.beat % 1, r = 10 + f * 230, w = 7 + f * 16, q = Math.abs(d - r); if (q > w) return; const k = (1 - q / w) * (1 - f * .75) * now.k * 74 | 0; void s; if (k < 4) return; x0 = Math.max(0, Math.round(x0)); x1 = Math.min(W, Math.round(x1)); for (let i = y * W + x0, e = y * W + x1; i < e; i++) Gfx.add(i, k, k * .8 | 0, k * .35 | 0);
   }
   /** Eight stripes off your heels, one for every line on the L, following where you have just been. at(d): how much farther across you were, d feet back. */
   function ribbon(x0, y0, hy, s0, zr, at) {
@@ -68,7 +68,7 @@ const High = (() => {
       for (let q = 0; q < l; q++) { const x = cx + c * (r + q * 1.6) | 0, y = cy + s * (r + q * 1.6) | 0; if (x >= 0 && x < W && y >= 0 && y < H) Gfx.add(y * W + x, 90, 78, 40); } }
   }
   /** The first instant: a ring of light off the runner, once. */
-  function burst(x, y) { const f = now.t / .42; if (f >= 1 || now.calm && f > .3) return; const W = Gfx.W, H = Gfx.H, r = 16 + f * Math.max(W, H) * .62, w = 5 + 24 * (1 - f), k = 1 - f, y0 = Math.max(0, Math.ceil(y - r - w)), y1 = Math.min(H - 1, y + r + w); for (let j = y0; j <= y1; j++) { const dy = j - y; for (const sd of [-1, 1]) { const o = (r + w) * (r + w) - dy * dy, q = (r - w) * (r - w) - dy * dy; if (o <= 0) continue; const a = Math.sqrt(o), b = q > 0 ? Math.sqrt(q) : 0, l = Math.max(0, Math.round(sd > 0 ? x + b : x - a)), m = Math.min(W, Math.round(sd > 0 ? x + a : x - b)); for (let i = l; i < m; i++) Gfx.add(j * W + i, 190 * k | 0, 160 * k | 0, 80 * k | 0); } } }
+  function burst(x, y) { const f = now.t / .42; if (f >= 1 || !now.fresh || now.calm && f > .3) return; const W = Gfx.W, H = Gfx.H, r = 16 + f * Math.max(W, H) * .62, w = 5 + 24 * (1 - f), k = 1 - f, y0 = Math.max(0, Math.ceil(y - r - w)), y1 = Math.min(H - 1, y + r + w); for (let j = y0; j <= y1; j++) { const dy = j - y; for (const sd of [-1, 1]) { const o = (r + w) * (r + w) - dy * dy, q = (r - w) * (r - w) - dy * dy; if (o <= 0) continue; const a = Math.sqrt(o), b = q > 0 ? Math.sqrt(q) : 0, l = Math.max(0, Math.round(sd > 0 ? x + b : x - a)), m = Math.min(W, Math.round(sd > 0 ? x + a : x - b)); for (let i = l; i < m; i++) Gfx.add(j * W + i, 190 * k | 0, 160 * k | 0, 80 * k | 0); } } }
   /** Marquee bulbs, down one side, along the foot and up the other, clear of the numbers at the top. They go out from the top right on round: what is still lit is what you have left. */
   const INK = P32('#2a1018'), ON = [P32('#ffffff'), P32('#ffe884')], DIM = [P32('#ffc030'), P32('#d87818')], OFF = [P32('#54424c'), P32('#3c2c36'), 0, P32('#8a7480')];
   function marquee(left) {

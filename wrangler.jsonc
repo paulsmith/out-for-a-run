@@ -1,7 +1,7 @@
 {
 	// Cloudflare serves the folder as it is. The code in src/worker.js runs for one address only, /oops, where the game posts its error reports.
 	"name": "out-for-a-run",
-	"compatibility_date": "2026-12-25",
+	"compatibility_date": "2026-12-27",
 	"main": "src/worker.js",
 	"assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/oops"] },
 	// The address. Cloudflare adds the DNS record and the certificate by itself, as long as the domain is on the same account.

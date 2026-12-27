@@ -7,7 +7,7 @@ const Input = (() => {
 
   /** Zones are the on-screen buttons, in game pixels: { id, x, y, r }. They only count while a run is on. */
   const zoneAt = (x, y) => { let b = null, bd = 1e9; for (const z of zones) { const d = Math.hypot(x - z.x, y - z.y) - z.r; if (d < 9 && d < bd) { bd = d; b = z.id; } } return b; };
-  const fire = id => { if (id === 'hop') I.hop = true; else if (id === 'hey') I.hey = I.power = true; else if (id === 'pause') I.pause = true; };
+  const fire = id => { if (id === 'hop') I.hop = true; else if (id === 'hey') I.hey = I.power = true; else if (id === 'pause') I.pause = true; else if (id === 'feel') I.flip = true; };
   const steering = () => { for (const q of ptr.values()) if (q.role === 'steer') return true; return false; };
   const throwPx = () => clamp(innerWidth * .085, 26, 40);
 
@@ -39,7 +39,7 @@ const Input = (() => {
     if (p.role === 'ui') { const [x0, y0] = map(p.x0, p.y0); I.tap = { x: p.gx, y: p.gy, x0, y0, dx: p.x - p.x0 }; }
   }
 
-  const K = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowDown: 'd', KeyS: 'd', ArrowUp: 'u', KeyW: 'u', Space: 'hop', KeyK: 'hop', KeyZ: 'hop', KeyX: 'hey', KeyE: 'hey', KeyJ: 'hey', ShiftLeft: 'hey', ShiftRight: 'hey', KeyC: 'pow', KeyV: 'pow', Enter: 'ok', NumpadEnter: 'ok', Escape: 'esc', KeyP: 'esc', KeyM: 'mute', Backspace: 'bksp' };
+  const K = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowDown: 'd', KeyS: 'd', ArrowUp: 'u', KeyW: 'u', Space: 'hop', KeyK: 'hop', KeyZ: 'hop', KeyX: 'hey', KeyE: 'hey', KeyJ: 'hey', ShiftLeft: 'hey', ShiftRight: 'hey', KeyC: 'pow', KeyV: 'pow', Enter: 'ok', NumpadEnter: 'ok', Escape: 'esc', KeyP: 'esc', KeyM: 'mute', KeyF: 'feel', Backspace: 'bksp' };
   let lastK = '', lastT = 0;
   function key(e) {
     if (e.type === 'keyup') { keys.delete(K[e.code]); return; } if (Main.halted) return; if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -47,7 +47,7 @@ const Input = (() => {
     kind = 'key'; if (k !== 'mute') I.any = true; if (e.code.startsWith('Arrow') || k === 'hop' || k === 'bksp') e.preventDefault(); const dir = k === 'l' || k === 'r' || k === 'u' || k === 'd';
     if (e.repeat) { if (dir) { if (!I.nav) I.nav = k; keys.add(k); } return; } keys.add(k);
     if (k === 'l' || k === 'r') { const t = now(); if (lastK === k && t - lastT < 230) { I.dash = k === 'l' ? -1 : 1; lastT = 0; } else { lastK = k; lastT = t; } }
-    if (k === 'hop' || k === 'u') I.hop = true; if (k === 'hey') I.hey = true; if (k === 'pow' || k === 'ok') I.power = true; if (k === 'esc') { I.pause = true; I.back = true; } if (k === 'mute') I.mute = true; if (k === 'ok' || k === 'hop') I.enter = true; if (dir) I.nav = k; if (k === 'bksp') I.back = true;
+    if (k === 'hop' || k === 'u') I.hop = true; if (k === 'hey') I.hey = true; if (k === 'pow' || k === 'ok') I.power = true; if (k === 'esc') { I.pause = true; I.back = true; } if (k === 'mute') I.mute = true; if (k === 'feel') I.flip = true; if (k === 'ok' || k === 'hop') I.enter = true; if (dir) I.nav = k; if (k === 'bksp') I.back = true;
   }
 
   let padB = [], padN = 0;
@@ -64,12 +64,12 @@ const Input = (() => {
       const R = throwPx(), q = clamp((p.x - p.ax) / R, -1, 1), a = Math.abs(q), dead = .09; s = a < dead ? 0 : Math.sign(q) * Math.pow((a - dead) / (1 - dead), 1.15);
       b = clamp((p.y - Math.max(p.ay, p.y0) - 52) / 44, 0, 1); st = { x: map(p.ax, p.y)[0], y: p.gy, q }; // easing off takes a deliberate pull below where the thumb first landed
     }
-    const kt = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0); steerK += clamp(kt - steerK, -dt * (kt === 0 ? 14 : 9), dt * (kt === 0 ? 14 : 9)); const g = pad(); I.steer = clamp(s || g || steerK, -1, 1); I.brake = Math.max(b, keys.has('d') ? 1 : 0, I.padBrake || 0); I.stick = st; I.free = kind === 'touch' && !st;
+    let kt = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0); const q = Feel.now.turn; if (q > 1) { if (!kt) for (const k of keys) if (k === 'l' || k === 'r') kt = k === 'l' ? -1 : 1; /* both down: the newer one wins */ if (kt * steerK < 0) steerK = 0; } const rate = (kt === 0 ? 14 : 9) * (1 + (q - 1) * .8) * dt; steerK += clamp(kt - steerK, -rate, rate); const g = pad(); I.steer = clamp(s || g || steerK, -1, 1); I.brake = Math.max(b, keys.has('d') ? 1 : 0, I.padBrake || 0); I.stick = st; I.free = kind === 'touch' && !st;
     I.held = null; for (const p of ptr.values()) if (p.role === 'ui') { const [x0, y0] = map(p.x0, p.y0); I.held = { x: p.gx, y: p.gy, x0, y0 }; } I.btn = new Set([...ptr.values()].filter(p => p.role === 'btn').map(p => p.id));
   }
   /** Forget the menu's taps. A finger still resting on the glass when play starts becomes the steering thumb from where it is. */
   function release(play) { const t = now(); let first = true; for (const [id, p] of ptr) if (play && first && p.role !== 'btn') { first = false; Object.assign(p, { role: 'steer', x0: p.x, y0: p.y, ax: p.x, ay: p.y, t0: -1e4, moved: 99, hopT: t, hist: [[t, p.y]] }); } else ptr.delete(id); steerK = 0; }
-  function flush() { I.dash = 0; I.hop = I.hey = I.power = I.pause = I.mute = I.enter = I.back = I.any = false; I.tap = I.press = I.nav = null; I.typed = ''; }
+  function flush() { I.dash = 0; I.flip = I.hop = I.hey = I.power = I.pause = I.mute = I.enter = I.back = I.any = false; I.tap = I.press = I.nav = null; I.typed = ''; }
   function attach(el, toGame) {
     map = toGame; const o = { passive: false };
     el.addEventListener('pointerdown', e => { e.preventDefault(); try { window.focus(); el.focus({ preventScroll: true }); } catch (_) { /* focus is a courtesy to the keyboard */ } down(e); }, o); // in a frame, a cancelled press would otherwise never hand over the keyboard

@@ -62,7 +62,7 @@ const Actors = (() => {
     // things worth running into
     token: { s: 'token', fps: 14, v: 0, hw: 1.15, item: 1, still: 1, ft: 1.3, k: 1.1, min: 6 },
     star:  { s: 'star', fps: 9, v: 0, hw: 1.7, item: 1, still: 1, ft: 2.0, k: 1.55, min: 12, line: 1 },
-    water: { s: 'water', fps: 5, v: 0, hw: 1.5, item: 1, still: 1, ft: 1.9, k: 1.4, min: 10, line: 1 }, pizza: { s: 'pizza', fps: 5, v: 0, hw: 1.6, item: 1, still: 1, ft: 1.4, k: 1.45, min: 8, line: 1 }, slice: { s: 'slice', fps: 5, v: 0, hw: .95, item: 1, still: 1, ft: 2.0, k: 1.2, min: 9 },
+    water: { s: 'water', fps: 5, v: 0, hw: 1.5, item: 1, still: 1, ft: 1.9, k: 1.4, min: 10, line: 1 }, pizza: { s: 'pizza', fps: 5, v: 0, hw: 1.6, half: 2.05, item: 1, still: 1, ft: 1.4, k: 1.45, min: 8, line: 1 }, slice: { s: 'slice', fps: 5, v: 0, hw: .95, item: 1, still: 1, ft: 2.0, k: 1.2, min: 9 },
     giard: { s: 'giard', fps: 5, v: 0, hw: 1.5, item: 1, still: 1, ft: 1.8, k: 1.45, min: 10, line: 1 }, paleta: { s: 'pal', fps: 5, v: 0, hw: 1.5, item: 1, still: 1, ft: 1.9, k: 1.4, min: 10, line: 1 },
   };
   const list = [], far = (p, q) => q.z - p.z; let time = 0; // far: farthest first, the order everything is drawn in
@@ -84,6 +84,7 @@ const Actors = (() => {
       if (K.line && s0 > .5) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) Gfx.blitSolid(sp, x + a, y - up + b, s / sp.ppf, 0xffffffff, false, Gfx.H);
       if (K.low && !K.safe && s > 1.1 && (s < 7 || K.s === 'limb')) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) Gfx.blitSolid(sp, x + a, y - up + b, s / sp.ppf, 0xff30202a, K.side ? this.dir < 0 : this.kind === 'fallen' && this.pal & 1, Gfx.H);
       Gfx.blit(sp, x, y - up, s / sp.ppf, lut, K.item ? 0 : lo, K.side ? this.dir < 0 : this.kind === 'fallen' && this.pal & 1, Gfx.H);
+      if (Game.struck === this && Game.stop > 0 && Game.flash > 0) Gfx.blitSolid(sp, x, y - up, s / sp.ppf, 0xffffffff, K.side ? this.dir < 0 : this.kind === 'fallen' && this.pal & 1, Gfx.H); // you, there
       if (this.kind === 'star' && s0 > .6 && (this.t * 1.4 % 1) < .22) { const gx = Math.round(x + s * .5), gy = Math.round(y - up - s * 2.1); for (let i = -2; i < 3; i++) { Gfx.px(gx + i, gy, 0xfffff0c0); Gfx.px(gx, gy + i, 0xfffff0c0); } }
       if (this.leash && s > 1.6) { const d = this.leash, a = World.project(this.z + .6 * this.dir, this.x + (d.x > this.x ? .9 : -.9), 2.7), b = World.project(d.z, d.x, d.K.low * .82 + d.h), n = Math.max(6, Math.abs(a.x - b.x) + Math.abs(a.y - b.y) | 0), c = lut[lo + Gfx.ix('ACC', 2)]; for (let i = 0; i <= n; i++) { const t = i / n, sg = Math.sin(t * 3.14) * .5 * s; Gfx.px(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t + sg, c); if (s > 6) Gfx.px(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t + sg + 1, c); } }
     }

@@ -96,13 +96,15 @@ const UI = (() => {
   const lefty = () => !!Game.save.opt.lefty;
   /** A small telephone with its two buttons on one side. */
   function handset(x, y, left, flat = 0) { const h = flat ? 16 : 20, t = y - h / 2, sk = flat ? 3 : 5; rect(x - 6, t, 12, h, C.ink); rect(x - 7, t + 1, 14, h - 2, C.ink); rect(x - 5, t + 2, 10, h - 4, RGB('#8fd0f4')); rect(x - 5, t + 2, 10, sk, RGB('#5aa8e0')); for (let i = 0; i < h - 4 - sk; i++) { const w = 1 + (i * 3 / (h - 4 - sk) | 0); rect(x - w, t + 2 + sk + i, w * 2, 1, RGB('#e6dcc4')); } const q = left ? x - 5 : x + 2, b = t + h - 9; rect(q, b, 3, 3, RGB('#e8501c')); rect(q, b + 3, 3, 3, RGB('#1c4c9c')); }
+  /** Down, with a HOP to get up on. */
+  const rise = G => Feel.now.down > 0 && G.state === 'race' && (G.P.mode === 'roll' || G.P.mode === 'sit') && !G.P.spring;
   function buttons(G, I, dt) { // returns hit zones for the input layer
     const W = Gfx.W, H = Gfx.H, port = G.port, z = [{ id: 'pause', x: W - 11, y: 12, r: 11 }]; void dt;
     icon('ic_pause', W - 11, 12); rect(W - 15, 7, 0, 0, 0);
     if (I.kind === 'touch') {
       const R = port ? 22 : 21, side = q => lefty() ? q : W - q, hx = side(port ? 30 : 34), hy = H - (port ? 32 : 34), ex = side(port ? 24 : 86), ey = port ? H - 88 : H - 28, er = port ? 19 : 19, full = G.meter >= 1, dn = id => I.btn && I.btn.has(id), bl = (G.T * 8 | 0) & 1;
       const b = (x, y, r, c0, c1, c2, d) => { round(x, y + 3, r, C.ink); round(x, y + (d ? 2 : 0), r, C.ink); round(x, y + (d ? 2 : 0), r - 1, c2); round(x, y - 1 + (d ? 2 : 0), r - 2, c0); void c1; };
-      b(hx, hy, R, RGB('#2c78b4'), 0, RGB('#1c4c7c'), dn('hop')); icon('ic_hop', hx, hy - 5 + (dn('hop') ? 2 : 0)); text('s', 'HOP', hx + 1, hy + (Words.tight ? 9 : 7) + (dn('hop') ? 2 : 0), .5);
+      { const up = rise(G); b(hx, hy, R, up ? C.yel : RGB('#2c78b4'), 0, up ? C.org : RGB('#1c4c7c'), dn('hop')); } icon('ic_hop', hx, hy - 5 + (dn('hop') ? 2 : 0)); text('s', 'HOP', hx + 1, hy + (Words.tight ? 9 : 7) + (dn('hop') ? 2 : 0), .5);
       b(ex, ey, er, full ? (bl ? C.yel : C.pink) : RGB('#c84c1c'), 0, full ? C.org : RGB('#7a2c0c'), dn('hey')); if (G.meter > .02 || G.high > 0) ring(ex, ey - 1 + (dn('hey') ? 2 : 0), er - 1, 3, full ? C.white : C.yel, 0, G.high > 0 ? G.high / High.LEN : G.meter); if (full) text('s', G.P.bike ? 'WIND!' : 'HIGH!', ex + 1, ey - 3, .5); else { icon(G.P.bike ? 'ic_bell' : 'ic_hey', ex, ey - 4 + (dn('hey') ? 2 : 0)); text('s', G.P.bike ? 'DING!' : 'HEY!', ex + 1, ey + (Words.tight ? 7 : 5) + (dn('hey') ? 2 : 0), .5); }
       z.push({ id: 'hop', x: hx, y: hy, r: R }, { id: 'hey', x: ex, y: ey, r: er });
       
@@ -120,9 +122,10 @@ const UI = (() => {
     for (const a of Actors.list) if (a.sayT > 0 && a.say && a.sx > -60 && a.sx < W + 60) { const s = a.ss, top = a.sy - (a.K.low ? a.K.low + .6 : a.kind === 'lost' ? 5 : 6.3) * s; bubble(a.say, a.sx, Math.max(46, top), s > 5.5); }
     if (G.Ghost.on && G.Ghost.d && G.Ghost.s > 2 && race) text('s', 'YOUR BEST', G.Ghost.sx, G.Ghost.sy - 6, .5);
     if (race && P.mode === 'run') { if (P.scuff > 0) text('srd', 'CURB', G.sx, G.sy + 8, .5); else if (I.brake > .25) text('s', P.bike ? 'BRAKING' : 'EASING OFF', G.sx, G.sy + 8, .5); }
+    if (rise(G) && G.T - G.P.fell > .25) text('h', 'HOP!', G.sx, G.sy + (port ? 10 : 6), .5);
     // praise goes beside the runner, on whichever side has room, never over the road ahead
     { const R = G.sx <= W / 2 + 6, bx = G.sx + (R ? 24 : -24); let y = G.sy - (port ? 66 : 50); for (let i = G.pops.length - 1; i >= 0; i--) { const p = G.pops[i], a = p.a, x = bx + (R ? 1 : -1) * 10 * Math.max(0, 1 - a * 9); if (a < .7 || (a * 20 | 0) & 1) { const s2 = p.sub && (p.sub[0] === 'x' ? (p.st === 'tp3' ? 'pop3' : 'pop') : p.st), w = Math.max(width(p.st, p.t), p.sub ? width(s2, p.sub) : 0), al = R ? 0 : 1, X = R ? Math.min(x, W - w - 3) : Math.max(x, w + 3); text(p.st, p.t, X, y, al); if (p.sub) text(s2, p.sub, X, y + 12, al); } y -= i && G.pops[i - 1].sub ? 30 : 15; } }
-    if (G.warn && race && (G.T * 7 | 0) & 1) { const x = clamp(G.cam.cx + ((G.warnX === undefined ? -4.4 : G.warnX) - G.camx) * G.ppf, port && I.kind === 'touch' && lefty() ? 78 : 26, W - (port && I.kind === 'touch' && !lefty() ? 78 : 26)), y = H - (port ? 26 : 16) - (G.toasts.length ? 28 : 0); box(x - 24, y - 7, 48, 14, C.red, C.ink); if (G.warnX === undefined) icon('ic_bike', x - 13, y); text(Gfx.fit(['sp', 'm'], G.warnX === undefined ? 'BEHIND' : 'TRAIN!', G.warnX === undefined ? 28 : 44), G.warnX === undefined ? 'BEHIND' : 'TRAIN!', x + (G.warnX === undefined ? 9 : 0), y - 2, .5); }
+    if (G.warn && race && G.T * 2.8 % 1 > .35) { const x = clamp(G.cam.cx + ((G.warnX === undefined ? -4.4 : G.warnX) - G.camx) * G.ppf, port && I.kind === 'touch' && lefty() ? 78 : 26, W - (port && I.kind === 'touch' && !lefty() ? 78 : 26)), y = H - (port ? 26 : 16) - (G.toasts.length ? 28 : 0); box(x - 24, y - 7, 48, 14, C.red, C.ink); if (G.warnX === undefined) icon('ic_bike', x - 13, y); text(Gfx.fit(['sp', 'm'], G.warnX === undefined ? 'BEHIND' : 'TRAIN!', G.warnX === undefined ? 28 : 44), G.warnX === undefined ? 'BEHIND' : 'TRAIN!', x + (G.warnX === undefined ? 9 : 0), y - 2, .5); }
 
     const m = 5, low = G.clock < 10 && race; text('sy', 'SCORE', m + 1, 5); text('t', G.fmt(G.score), m, 13);
     const tall = Words.tight ? 3 : 0; text('sy', 'TIME', W / 2 + 1, 4 + tall * .4, .5); if (!(low && G.clock > 0 && G.clock % 1 < .18)) text(low ? 'numr' : 'num', Math.max(0, Math.ceil(G.clock - .001)), W / 2 + 1, 11 + tall, .5);
@@ -146,6 +149,8 @@ const UI = (() => {
     if (q > .2) { const st = Gfx.fit([b.st === 'high' ? 'big' : 'mid', 'mid', 'h', 't'], b.a, W - 8); text(st, b.a, W / 2, y + 8 - (1 - q) * 6, .5); if (b.b) text(Gfx.fit(['t', 's'], b.b, W - 8), b.b, W / 2 + 1, y + 34, .5); }
   }
 
+  /** Practicing one of the things on the Feel page: a tag in the corner that turns it off and on again. */
+  function ab(what) { const on = Feel.all, y = Game.port ? 74 : 56, w = width('sk', what + ' OFF') + 16; box(5, y, w, 19, on ? C.lime : C.pale, C.ink, C.white); text('sk', what + (on ? ' ON' : ' OFF'), 5 + w / 2 + .5, y + 7, .5); return Array.from({ length: 6 }, (_, i) => ({ id: 'feel', x: 14 + (w - 18) * i / 5, y: y + 9, r: 9 })); }
   /** Playtest: the numbers behind the picture, along the left edge. */
   const plain = G => { const t = 'PLAYTEST, NOT SAVED', w = width('sk', t) + 8, W = Gfx.W, x = G.port ? Math.round(W / 2 - w / 2) : W - w - 8, y = G.port ? Gfx.H - 10 : Gfx.H - 11; rect(x, y, w, 9, C.yel); text('sk', t, x + w / 2 + .5, y + 2, .5); };
   function readout(G, fps, ms) {
@@ -158,5 +163,5 @@ const UI = (() => {
     const f = Gfx.fit(['h', 'ty', 'sy'], t, W - 14), w = Math.min(W - 2, width(f, t) + 18), x = Math.round(W / 2 - w / 2); shade(x, y, w, 24); rect(x, y, w, 1, C.yel); rect(x, y + 23, w, 1, C.yel); text(f, t, W / 2 + 1, y + (f === 'h' ? 5 : f === 'ty' ? 7 : 10), .5);
     if (touch && step === 'steer') { const q = Math.sin(G.T * 3.2) * 24, hx = W / 2 + q - (port ? lefty() ? -30 : 30 : 0), hy = port ? H - 40 : H - 18; rect(hx - q - 34, hy, 68, 1, C.white); round(Math.round(hx), Math.round(hy), 7, C.ink); round(Math.round(hx), Math.round(hy), 6, C.white); round(Math.round(hx), Math.round(hy), 3, C.tealL); } }
 
-  return { handset, padlock, latch, dial, leader, rewind, PAP, PAPD, SEP, init, camera, C, SEASC, RGB, icon, box, shade, round, ring, begin, hit, btn, trailMap, flagStar, glint, bubble, signal, hud, readout, plain, buttons, banner, coach, pace, cap: Gfx_cap, cap1, get focus() { return focus; }, set focus(f) { focus = f; }, get regs() { return regs; }, rnd };
+  return { handset, padlock, latch, dial, leader, rewind, PAP, PAPD, SEP, init, camera, C, SEASC, RGB, icon, box, shade, round, ring, begin, hit, btn, trailMap, flagStar, glint, bubble, signal, hud, ab, readout, plain, buttons, banner, coach, pace, cap: Gfx_cap, cap1, get focus() { return focus; }, set focus(f) { focus = f; }, get regs() { return regs; }, rnd };
 })();

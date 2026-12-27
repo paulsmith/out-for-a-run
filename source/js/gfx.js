@@ -143,7 +143,7 @@ const Gfx = (() => {
     for (let yy = ya; yy < yb; yy++) { const row = sp.o + ((yy - y0 + .5) * dv | 0) * pw; let d = yy * W + xa; for (let xx = xa; xx < xb; xx++, d++) { let u = (xx - x0 + .5) * du | 0; if (flip) u = sp.w - 1 - u; const c = src[row + u]; if (c) fb[d] = lut[lo + c]; } }
   }
   /** Perspective-correct wall strip between a near edge (a) and a far edge (b). u is in texels. */
-  function wall(sp, xa, ta, ba, za, ua, xb, tb, bb, zb, ub, lut, lo, wrap) {
+  function wall(sp, xa, ta, ba, za, ua, xb, tb, bb, zb, ub, lut0, lo, wrap, soft) { // soft(lut, z): other colors for a column that is only z feet away
     let L = xa, Rr = xb; if (xa > xb) { L = xb; Rr = xa; }
     const x0 = Math.max(0, Math.round(L)), x1 = Math.min(W, Math.round(Rr)); if (x0 >= x1) return;
     const inv = 1 / (xb - xa), ia = 1 / za, ib = 1 / zb, src = sp.src, pw = sp.pw, th = sp.h, tw = sp.w;
@@ -152,7 +152,7 @@ const Gfx = (() => {
       const iz = ia + (ib - ia) * t; let u = (ua * ia * (1 - t) + ub * ib * t) / iz | 0; if (wrap) { u %= tw; if (u < 0) u += tw; } else u = u < 0 ? 0 : u >= tw ? tw - 1 : u;
       const top = ta + (tb - ta) * t, bot = ba + (bb - ba) * t, y0 = Math.round(top), y1 = Math.round(bot); if (y1 <= y0) continue;
       const dv = (th << 16) / (y1 - y0) | 0, ya = y0 < 0 ? 0 : y0, yb = y1 > H ? H : y1; let v = (ya - y0) * dv + (dv >> 1), d = ya * W + x; const o = sp.o + u;
-      for (let y = ya; y < yb; y++, d += W, v += dv) { const c = src[o + (v >> 16) * pw]; if (c) fb[d] = lut[lo + c]; }
+      const lut = soft && soft(lut0, 1 / iz) || lut0; for (let y = ya; y < yb; y++, d += W, v += dv) { const c = src[o + (v >> 16) * pw]; if (c) fb[d] = lut[lo + c]; }
     }
   }
   // ---- primitives -------------------------------------------------------------

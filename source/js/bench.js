@@ -1,7 +1,7 @@
 'use strict';
 // Backstage: a playtest page and a workbench for each part of the game. Everything here is read straight from the running
 // game (the same sprites, palettes, course, sounds and words), so what you see is always what is really in it.
-// Nothing on these pages can change anything yet. Each bench keeps what it shows in one plain object, ready for editing later.
+// The Feel page can change how the game plays, on this device only. The others only show things, and each keeps what it shows in one plain object, ready for editing later.
 const Bench = (() => {
   const { S, clamp } = Gfx, G = Game, opt = G.save.opt, KEY = 'out606.bench';
   const mem = { tab: 'playtest', at: {}, test: { route: 'E', at: 0, runner: 0, kit: 0, still: true, safe: false, crowd: 1, boxes: false, info: true, slow: false, bot: false, full: false } };
@@ -92,7 +92,7 @@ const Bench = (() => {
   } });
 
   // every other page is a file of its own, fetched when it is first opened
-  for (const [id, name] of [['sprites', 'Sprites'], ['music', 'Music'], ['speech', 'Speech'], ['sounds', 'Sounds'], ['light', 'Backgrounds'], ['course', 'Course'], ['scenes', 'Scenes'], ['art', 'Art and signs'], ['crowd', 'Crowd'], ['words', 'Words'], ['rules', 'Rules']]) TABS.push({ id, name, late: 1 });
+  for (const [id, name] of [['feel', 'Feel'], ['sprites', 'Sprites'], ['music', 'Music'], ['speech', 'Speech'], ['sounds', 'Sounds'], ['light', 'Backgrounds'], ['course', 'Course'], ['scenes', 'Scenes'], ['art', 'Art and signs'], ['crowd', 'Crowd'], ['words', 'Words'], ['rules', 'Rules']]) TABS.push({ id, name, late: 1 });
   const page = (id, def) => Object.assign(TABS.find(t => t.id === id), def), files = {}, script = f => files[f] || (files[f] = new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'js/bench/' + f + '.js'; e.onload = ok; e.onerror = () => { delete files[f]; no(new Error(f)); }; document.head.append(e); }));
 
   // ---- the frame around the pages -------------------------------------------------------------------------------

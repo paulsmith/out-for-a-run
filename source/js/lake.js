@@ -149,7 +149,7 @@ const Lake = (() => {
   }
   const roll = q => () => { q = Math.imul(q ^ q >>> 15, 1 | q); q ^= q + Math.imul(q ^ q >>> 7, 61 | q); return ((q ^ q >>> 14) >>> 0) / 4294967296; };
   /** Boards laid across, a foot and a half apiece, gone silver in the weather. */
-  const boards = () => { const TX = K.TX; if (TX.pier) return TX.pier; const a = new Uint8Array(16384), r = roll(31), WO = ix('WOOD', 0), GW = ix('GRYW', 0); for (let b = 0; b < 32; b++) { const t = r(), c = t < .30 ? GW + 3 : t < .55 ? WO + 3 : t < .85 ? ix('BBUF', 3) : ix('BBRN', 3), cut = r() * 128 | 0; for (let y = 0; y < 4; y++) for (let x = 0; x < 128; x++) a[(b * 4 + y) * 128 + x] = y === 3 ? ix('BARK', 2) : x === cut ? ix('BARK', 1) : r() < .10 ? GW + 2 : c; } return TX.pier = TX.from(a); };
+  const boards = () => { const TX = K.TX; if (TX.pier) return TX.pier; const a = new Uint8Array(16384), r = roll(31), WO = ix('WOOD', 0), GW = ix('GRYW', 0); for (let b = 0; b < 32; b++) { const t = r(), c = t < .30 ? GW + 3 : t < .55 ? WO + 3 : t < .85 ? ix('BBUF', 3) : ix('BBRN', 4), cut = r() * 128 | 0; for (let y = 0; y < 4; y++) for (let x = 0; x < 128; x++) a[(b * 4 + y) * 128 + x] = y === 3 ? ix('BARK', 2) : x === cut ? ix('BARK', 1) : r() < .10 ? GW + 2 : c; } return TX.pier = TX.from(a); };
   /** Open steel, the kind that sings under a tire. */
   const grate = () => { const TX = K.TX; if (TX.grate) return TX.grate; const a = new Uint8Array(16384), r = roll(5), G0 = ix('GALV', 0); for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) a[y * 128 + x] = y % 8 === 7 ? G0 + 1 : x % 8 < 2 ? G0 + 3 : y % 8 === 0 ? G0 + 3 : r() < .08 ? G0 + 1 : G0; return TX.grate = TX.from(a); };
   /** Green paint, a little worn. */
